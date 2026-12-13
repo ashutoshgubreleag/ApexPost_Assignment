@@ -1,0 +1,8 @@
+$ dotnet build ApexPost.Repositories   (vulnerable version)
+C:\DotNetTraining\Day01\ApexPost\ApexPost_Assignment\ApexPost.Repositories\Demo\VulnerableSearchDemo.cs(11,29): error EF1002: Method 'FromSqlRaw' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'FromSql' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. 
+
+$ dotnet test ApexPost.Admin.Tests --filter XssDemoTests   (vulnerable version)
+   Assert.DoesNotContain() Failure: Sub-string found
+String: "<div><img src=x onerror=alert(1)></div>"
+Found:  "<img"
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 338 ms - ApexPost.Admin.Tests.dll (net10.0)

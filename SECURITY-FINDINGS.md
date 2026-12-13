@@ -1,0 +1,36 @@
+# Week 6 Security Findings
+
+Tools used so far: .NET analyzers (`AnalysisLevel=latest-recommended`, `AnalysisModeSecurity=All`, EF Core analyzers),
+NuGet vulnerability audit (`dotnet list package --vulnerable --include-transitive`), manual review of code and Git history.
+SonarQube results and the Burp Suite section are still to be added.
+
+## Findings
+
+| ID | Tool | Category | File | Severity | Status | Fix | Reasoning |
+|---|---|---|---|---|---|---|---|
+| F1 | Manual review of history | Hardcoded secret | `docs/screenshots/week4/requests-transcript.txt` (before `71084d1`) | High | Fixed: key rotated | user-secrets (not in Git) | The partner API key is still in history. Redacting the file was not enough, so `Partner:ApiKeys:0` was replaced with a new random value on 2026-12-13. The old value no longer works. |
+| F2 | Manual review | Broken access control (IDOR) | `ApexPost.Api/Controllers/ScansController.cs` | High | Fixed | `0d5408b` | Any courier could read any shipment's scans, including recipient signature names. History is now Administrator-only; the courier app never reads it. Test: `Courier_ReadingScanHistory_Returns403`. |
+| F3 | Manual review | Missing security headers | `ApexPost.Api/Program.cs` | Medium | Fixed | `bb6f57c` | The MVC app had the headers, the API did not. Test: `ApiResponses_CarrySecurityHeaders_EvenWhenRefused`. |
+| F4 | Manual review | Authentication | `ApexPost.Api/Security/DevTokenEndpoint.cs` | High (Development only) | Accepted risk, mitigated | `bb6f57c` | `/dev/token` issues any role without a password. It is not mapped outside Development. The admin panel uses the new `POST /api/auth/token` (password, Administrator only, rate limited). |
+| F5 | Manual review | Insecure storage | `ApexPost.Courier.Offline/.../CouchbaseScanRepository.cs` | Medium | Fixed | `35ae3c6` | Location and notes were stored in plain text (Couchbase Lite Community has no database encryption). Now AES-256-GCM with a key in `SecureStorage`. Tracking number and courier id stay plain because queries filter on them (accepted). |
+| F6 | NuGet audit | Vulnerable dependency | `ApexPost.Observability.csproj` | High | Fixed | `e11c533` | `Serilog.AspNetCore` 11.0.1 brought `System.Text.Json` 11.0.0 (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89). Pinned to 10.0.0. Evidence: `docs/week6/vulnerable-serilog11.txt`. |
+| D1 | EF Core analyzer EF1002 | SQL injection (demo) | `ApexPost.Repositories/Demo/VulnerableSearchDemo.cs` | Critical | Fixed on demo branch | `a46e230` → `706d311` | Branch `week6-vuln-demo` only; never merged. |
+| D2 | Rendering test | XSS (demo) | `ApexPost.Admin/Components/Shared/VulnerableNotes.razor` | High | Fixed on demo branch | `a46e230` → `706d311` | `MarkupString` rendered `<img onerror>`; normal Razor output encodes it. Branch only. |
+
+## Category review of the real code
+
+* **SQL injection:** every raw query uses `SqlQuery($"…")` or `EXEC` with a `FormattableString`, which EF turns into parameters
+  (`ReportQueries.cs`, `StockAdjustmentProcedure.cs`). The courier store's SQL++ queries use `$name` parameters. Already safe.
+* **XSS:** no `Html.Raw` or `MarkupString` in the product code. The admin panel never echoes a non-JSON error body (`NonJsonBody_IsNeverEchoed`).
+* **Insecure storage:** courier JWT is in `SecureStorage`; admin JWT is inside the encrypted HttpOnly cookie; scans: F5.
+* **Hardcoded secrets:** JWT signing key, connection string and partner keys come from user secrets or environment variables.
+  Keys in test projects are fictional and only used by the in-memory test host (false positive). Seed accounts use a documented demo password for local data only.
+
+## Analyzer and package baseline
+
+* `docs/week6/analyzers-before.txt`: 494 warnings, mostly naming style (CA1707 in test names). No security rule fired in product code.
+* `docs/week6/vulnerable-packages-before.txt`: no vulnerable packages before Week 6.
+
+## Burp testing
+
+Pending.

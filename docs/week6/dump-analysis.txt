@@ -1,0 +1,51 @@
+Memory dump investigation (dotnet-dump 10.0). Load: 5000 requests. Dumps are not committed.
+
+== LEAKING build: private memory 34 MB -> 186 MB
+> dumpheap -type RecentRequests+Snapshot (statistics)
+> dumpheap -stat -type RecentRequests
+Statistics:
+          MT  Count TotalSize Class Name
+7ff879b5ca00      1        40 System.Collections.Concurrent.ConcurrentDictionary<System.Guid, ApexPost.Api.Diagnostics.RecentRequests+Snapshot>
+7ff879b5d448      3       168 System.Collections.Concurrent.ConcurrentDictionary<System.Guid, ApexPost.Api.Diagnostics.RecentRequests+Snapshot>+Tables
+7ff8792efea0  5,005   160,160 ApexPost.Api.Diagnostics.RecentRequests+Snapshot
+7ff879b5d270      3   239,968 System.Collections.Concurrent.ConcurrentDictionary<System.Guid, ApexPost.Api.Diagnostics.RecentRequests+Snapshot>+VolatileNode[]
+7ff879b5d500 10,418   583,408 System.Collections.Concurrent.ConcurrentDictionary<System.Guid, ApexPost.Api.Diagnostics.RecentRequests+Snapshot>+Node
+Total 15,430 objects, 983,744 bytes
+> dumpheap -mt 7ff8787c35f8 -stat
+Statistics:
+          MT  Count   TotalSize Class Name
+7ff8787c35f8 12,236 104,720,963 System.Byte[]
+Total 12,236 objects, 104,720,963 bytes
+> gcroot 020097e25200
+
+Thread 439c:
+    e2580ffb10 7ff8ba394085 System.Threading.PortableThreadPool+GateThread.GateThreadStart() [/_/src/runtime/src/libraries/System.Private.CoreLib/src/System/Threading/PortableThreadPool.GateThread.cs @ 70]
+        rbp-f0: 000000e2580ffb50
+          -> 02008f802020     System.Object[] 
+          -> 0200986217a0     System.Collections.Concurrent.ConcurrentDictionary<System.Guid, ApexPost.Api.Diagnostics.RecentRequests+Snapshot> (static variable: Object._cache)
+          -> 0200a578ea58     System.Collections.Concurrent.ConcurrentDictionary<System.Guid, ApexPost.Api.Diagnostics.RecentRequests+Snapshot>+Tables 
+          -> 02009aea1d50     System.Collections.Concurrent.ConcurrentDictionary<System.Guid, ApexPost.Api.Diagnostics.RecentRequests+Snapshot>+VolatileNode[] 
+          -> 0200a85f1020     System.Collections.Concurrent.ConcurrentDictionary<System.Guid, ApexPost.Api.Diagnostics.RecentRequests+Snapshot>+Node 
+          -> 0200a57bb420     System.Collections.Concurrent.ConcurrentDictionary<System.Guid, ApexPost.Api.Diagnostics.RecentRequests+Snapshot>+Node 
+          -> 020097e25200     ApexPost.Api.Diagnostics.RecentRequests+Snapshot 
+
+Found 1 unique roots.
+
+== FIXED build: private memory 34 MB -> 78 MB
+> dumpheap -stat -type System.Byte[]
+Statistics:
+          MT Count TotalSize Class Name
+7ff87bdf1718     1        40 System.Runtime.CompilerServices.ConditionalWeakTable<OpenTelemetry.Resources.Resource, System.Byte[]>
+7ff87bdf1b60     1        56 System.Runtime.CompilerServices.ConditionalWeakTable<OpenTelemetry.Resources.Resource, System.Byte[]>+Container
+7ff87bceb620     1        56 System.Byte[][]
+7ff87b7d2c48     1        64 System.Func<OpenTelemetry.Proto.Collector.Logs.V1.ExportLogsServiceRequest, System.Byte[]>
+7ff87b7d2d38     1        64 System.Func<System.Byte[], OpenTelemetry.Proto.Collector.Logs.V1.ExportLogsServiceRequest>
+7ff87b7d2ff0     1        64 System.Func<OpenTelemetry.Proto.Collector.Logs.V1.ExportLogsServiceResponse, System.Byte[]>
+7ff87b7d30e0     1        64 System.Func<System.Byte[], OpenTelemetry.Proto.Collector.Logs.V1.ExportLogsServiceResponse>
+7ff87bdf1a40     1        64 System.Func<OpenTelemetry.Resources.Resource, System.Byte[]>
+7ff87b67e9b0     2       128 System.Security.Cryptography.X509Certificates.CertificatePal+CertContextCallback<System.Byte[]>
+7ff87bdf1d48     1       152 System.Runtime.CompilerServices.ConditionalWeakTable<OpenTelemetry.Resources.Resource, System.Byte[]>+Entry[]
+7ff87bce97d8     1       776 System.ValueTuple<System.Net.Http.Headers.HeaderDescriptor, System.Byte[]>[]
+7ff87a6835f8 7,260 4,687,765 System.Byte[]
+Total 7,272 objects, 4,689,293 bytes
+> dumpheap -stat -type RecentRequests

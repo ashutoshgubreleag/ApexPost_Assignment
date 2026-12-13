@@ -38,6 +38,7 @@ builder.Services.AddControllers()
 // The OpenAPI generator reads the HTTP JSON options, so give it the same enum rule: schemas show string enums.
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddApexPostSecurity();
+builder.Services.AddLoginRateLimiting();
 builder.Services.AddApexPostVersioning();
 builder.Services.AddApexPostOpenApi();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsCustomizer.Apply);
@@ -46,6 +47,8 @@ builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();   // correlation id on every response and log line
+// Browser security headers on every response. Swagger UI (Development only) needs inline script, so it is skipped.
+app.UseWhen(http => !http.Request.Path.StartsWithSegments("/swagger"), branch => branch.UseMiddleware<SecurityHeadersMiddleware>());
 app.UseExceptionHandler();                      // unhandled exceptions -> ApiExceptionHandler -> 500 ProblemDetails
 app.UseStatusCodePages();                       // bodiless 404/405/415 -> ProblemDetails
 if (!app.Environment.IsDevelopment())
@@ -70,10 +73,12 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapAdminLogin();
 
 await app.RunAsync();
 

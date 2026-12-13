@@ -38,3 +38,9 @@ courier-data/
 
 # Reqnroll generates these from the .feature files at build time
 *.feature.cs
+
+# Week 6: scanner output, logs, coverage and memory dumps (never commit dumps)
+.sonarqube/
+logs/
+coverage*.xml
+*.dmp

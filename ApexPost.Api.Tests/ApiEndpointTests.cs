@@ -222,7 +222,7 @@ public sealed class ApiEndpointTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.NotFound, (await _client.PutAsync(unknown, Json(UpdateBody()))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.PatchAsync($"{unknown}/status", Json("""{"status":"PickedUp"}"""))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _admin.DeleteAsync(unknown)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{unknown}/scans")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _admin.GetAsync($"{unknown}/scans")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.PostAsync($"{unknown}/scans", Json(ScanBody(Guid.NewGuid(), "PickedUp")))).StatusCode);
     }
 
@@ -331,7 +331,7 @@ public sealed class ApiEndpointTests : IClassFixture<ApiFactory>
         Assert.Equal(1, secondBody.RootElement.GetProperty("duplicatesSkipped").GetInt32());
         Assert.Equal(0, secondBody.RootElement.GetProperty("rejected").GetArrayLength());
 
-        using var history = await ReadJsonAsync(await _client.GetAsync($"/api/v1/shipments/{tn}/scans"));
+        using var history = await ReadJsonAsync(await _admin.GetAsync($"/api/v1/shipments/{tn}/scans"));
         Assert.Equal(1, history.RootElement.GetArrayLength());
         Assert.Equal(scanId, history.RootElement[0].GetProperty("scanId").GetGuid());
         using var shipment = await ReadJsonAsync(await _client.GetAsync($"/api/v1/shipments/{tn}"));

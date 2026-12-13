@@ -215,7 +215,8 @@ public sealed class SecurityTests : IClassFixture<ApiFactory>
         await AssertProblemAsync(response, HttpStatusCode.Forbidden);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("COURIER_MISMATCH", body.RootElement.GetProperty("errorCode").GetString());
-        var history = await courier.GetAsync($"/api/v2/shipments/{tn}/scans");
+        using var admin = As(ApiRoles.Admin, "A-1");
+        var history = await admin.GetAsync($"/api/v2/shipments/{tn}/scans");
         Assert.Equal("[]", await history.Content.ReadAsStringAsync());
     }
 

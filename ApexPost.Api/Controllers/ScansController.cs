@@ -52,11 +52,15 @@ public sealed class ScansController(IShipmentTrackingService shipments) : Contro
     /// <param name="trackingNumber">Tracking number, for example APX-10000001.</param>
     /// <param name="cancellationToken">Cancelled when the caller disconnects.</param>
     /// <response code="200">The scans (empty when there are none yet).</response>
+    /// <response code="403">The caller is not an administrator.</response>
     /// <response code="404">No shipment has this tracking number.</response>
     /// <response code="500">Unexpected error.</response>
+    // Least privilege (Week 6): history carries other couriers' work and recipient signature names; the courier app never reads it.
+    [Authorize(Roles = ApiRoles.Admin)]
     [HttpGet(Name = "GetScans")]
     [EndpointSummary("Get scan history")]
     [ProducesResponseType<IReadOnlyList<ScanResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<ActionResult<IReadOnlyList<ScanResponse>>> GetScans(string trackingNumber, CancellationToken cancellationToken)

@@ -88,7 +88,7 @@ try {
     Invoke-Step 'B6b. Upload invalid scans -> 400' 'POST' "/api/v2/shipments/$tn/scans" $C ((@{ scans = @(
         @{ scanId = [guid]::NewGuid().ToString(); scanType = 'Delivered'; location = '12 Example Street'; scannedAtUtc = '2026-11-08T23:30:00Z' },
         @{ scanId = [guid]::NewGuid().ToString(); scanType = 'Arrived'; location = 'Melbourne Depot'; scannedAtUtc = '2099-01-01T00:00:00Z' }) } | ConvertTo-Json -Depth 5)) | Out-Null
-    Invoke-Step 'B7. Scan history -> 200' 'GET' "/api/v2/shipments/$tn/scans" $C | Out-Null
+    Invoke-Step 'B7. Scan history (Admin) -> 200' 'GET' "/api/v2/shipments/$tn/scans" $A | Out-Null
 
     # ---- Part C ----
     Invoke-Step 'C9. v2 shipment: nested recipient, latestScan, string status; see api-supported-versions' 'GET' "/api/v2/shipments/$tn" $C | Out-Null

@@ -26,7 +26,7 @@ public sealed class AdminApi(IHttpClientFactory clients, AuthenticationStateProv
 
         try
         {
-            return (await call(new ApexPostClient(http)), null);
+            return (await call(CreateClient(http)), null);
         }
         catch (ApiException exception) when (exception.StatusCode == StatusCodes.Status401Unauthorized)
         {
@@ -42,6 +42,12 @@ public sealed class AdminApi(IHttpClientFactory clients, AuthenticationStateProv
             return (default, ApiError.Unreachable);
         }
     }
+
+    /// <summary>
+    /// The typed client, keeping each error body as text: without this it deserialises from the stream and
+    /// <see cref="ApiException.Response"/> is empty, so the API's messages would be lost.
+    /// </summary>
+    internal static IApexPostClient CreateClient(HttpClient http) => new ApexPostClient(http) { ReadResponseAsString = true };
 
     /// <summary>For calls without a response body (delete).</summary>
     public async Task<ApiError?> SendAsync(Func<IApexPostClient, Task> call)

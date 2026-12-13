@@ -42,7 +42,7 @@ public static class ObservabilityExtensions
                     });
                 }
             },
-            preserveStaticLogger: true,
+            preserveStaticLogger: false, // request logging writes through the static logger
             writeToProviders: true);
         builder.Logging.ClearProviders(); // Serilog's sinks replace the default console provider
 

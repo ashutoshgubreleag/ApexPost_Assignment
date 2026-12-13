@@ -35,9 +35,13 @@ public sealed partial class SensitiveDataEnricher : ILogEventEnricher
     private static bool IsSensitive(string name) =>
         SensitiveNames.Any(sensitive => name.Contains(sensitive, StringComparison.OrdinalIgnoreCase));
 
+    // Kestrel logs "Now listening on: {address}": a server URL, not a postal address.
+    private static bool IsListeningUrl(string name, LogEventPropertyValue value) =>
+        name == "address" && value is ScalarValue { Value: string text } && text.StartsWith("http", StringComparison.OrdinalIgnoreCase);
+
     private static LogEventPropertyValue Scrub(string name, LogEventPropertyValue value)
     {
-        if (IsSensitive(name))
+        if (IsSensitive(name) && !IsListeningUrl(name, value))
         {
             return new ScalarValue(Mask);
         }

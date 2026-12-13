@@ -63,6 +63,14 @@ public sealed class SensitiveDataEnricherTests
     }
 
     [Fact]
+    public void ServerListeningUrl_IsNotMistakenForAPostalAddress()
+    {
+        var output = Render(log => log.Information("Now listening on: {address}", "https://localhost:7153"));
+
+        Assert.Contains("localhost:7153", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void DictionaryKeys_AreChecked()
     {
         var headers = new Dictionary<string, string> { ["Authorization"] = "Basic Zm9vOmJhcg==" };

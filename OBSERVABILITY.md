@@ -42,4 +42,9 @@ docker run --rm -p 18888:18888 -p 4317:18889 mcr.microsoft.com/dotnet/aspire-das
 
 ## Screenshots
 
-Pending: structured log, trace waterfall (Admin → API → SQL), metric.
+| Screenshot | Shows |
+|---|---|
+| `docs/week6/trace-admin-api-sql.jpg` | One trace across admin panel → API → SQL |
+| `docs/week6/trace-custom-span.jpg` | Custom span `ScanBatch.Process` under a request sent with `traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01` |
+| `docs/week6/logs-same-trace-id.jpg` | Log lines filtered by trace id `0af7651916cd43dd8448eb211c803191` |
+| `docs/week6/metric-scans-uploaded.jpg` | Custom metric `apexpost.scans.uploaded` |

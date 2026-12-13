@@ -3,6 +3,7 @@ using ApexPost.Courier.Core.Auth;
 using ApexPost.Courier.Core.Sync;
 using ApexPost.Courier.Offline.Domain;
 using ApexPost.Courier.Offline.Infrastructure.Couchbase;
+using ApexPost.Courier.Offline.Infrastructure.Security;
 using ApexPost.Courier.Pages;
 using ApexPost.Courier.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +22,8 @@ public static class MauiProgram
 
         // Local store (Part A): one Couchbase Lite database in the app's private folder.
         builder.Services.AddSingleton(_ => new CourierDatabase(Path.Combine(FileSystem.AppDataDirectory, "courier-data")));
-        builder.Services.AddSingleton<IScanRepository>(sp => new CouchbaseScanRepository(sp.GetRequiredService<CourierDatabase>()));
+        builder.Services.AddSingleton<IScanRepository>(sp => new CouchbaseScanRepository(
+            sp.GetRequiredService<CourierDatabase>(), new AesGcmFieldProtector(SecureDatabaseKey.GetOrCreate())));
 
         // Device services.
         builder.Services.AddSingleton<ITokenStore, SecureStorageTokenStore>();

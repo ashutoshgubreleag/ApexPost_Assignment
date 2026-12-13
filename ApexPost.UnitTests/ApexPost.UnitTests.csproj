@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ApexPost.Services\ApexPost.Services.csproj" />
     <ProjectReference Include="..\ApexPost.Courier.Core\ApexPost.Courier.Core.csproj" />
+    <ProjectReference Include="..\ApexPost.Observability\ApexPost.Observability.csproj" />
   </ItemGroup>
 
   <ItemGroup>

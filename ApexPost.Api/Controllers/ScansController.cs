@@ -1,4 +1,5 @@
 using ApexPost.Api.Security;
+using ApexPost.Observability;
 using Microsoft.AspNetCore.Authorization;
 using ApexPost.Api.Contracts;
 using ApexPost.Services.Abstractions;
@@ -44,7 +45,13 @@ public sealed class ScansController(IShipmentTrackingService shipments) : Contro
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<ActionResult<ScanUploadResponse>> UploadScans(string trackingNumber, ScanUploadRequest request, CancellationToken cancellationToken)
     {
+        using var span = ApexPostTelemetry.Activity.StartActivity("ScanBatch.Process");
+        span?.SetTag("apexpost.tracking_number", trackingNumber);
+        span?.SetTag("apexpost.batch_size", request.Scans.Count);
+        ApexPostTelemetry.ScanBatchSize.Record(request.Scans.Count);
+
         var result = await shipments.UploadScansAsync(trackingNumber, request.Scans.Select(ApiMapper.ToInput).ToList(), cancellationToken);
+        ApexPostTelemetry.ScansUploaded.Add(result.Accepted);
         return ApiMapper.ToResponse(result);
     }
 

@@ -21,6 +21,7 @@
   </Folder>
   <Project Path="ApexPost.Models/ApexPost.Models.csproj" />
   <Project Path="ApexPost.Database/ApexPost.Database.csproj" />
+  <Project Path="ApexPost.Observability/ApexPost.Observability.csproj" />
   <Project Path="ApexPost.Repositories/ApexPost.Repositories.csproj" />
   <Project Path="ApexPost.Services/ApexPost.Services.csproj" />
   <Project Path="ApexPost.Contracts/ApexPost.Contracts.csproj" />

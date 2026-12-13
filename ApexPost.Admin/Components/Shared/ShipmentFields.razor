@@ -1,0 +1,30 @@
+<div class="row g-3">
+    <div class="col-md-6">
+        <label class="form-label" for="recipientName">Recipient name</label>
+        <InputText id="recipientName" class="form-control" @bind-Value="Model.RecipientName" />
+        <ValidationMessage For="() => Model.RecipientName" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="recipientPhone">Phone</label>
+        <InputText id="recipientPhone" class="form-control" @bind-Value="Model.RecipientPhone" />
+        <ValidationMessage For="() => Model.RecipientPhone" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="address">Address</label>
+        <InputText id="address" class="form-control" @bind-Value="Model.Address" />
+        <ValidationMessage For="() => Model.Address" />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="city">City</label>
+        <InputText id="city" class="form-control" @bind-Value="Model.City" />
+        <ValidationMessage For="() => Model.City" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="weight">Weight (kg)</label>
+        <InputNumber id="weight" class="form-control" @bind-Value="Model.WeightKg" />
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ShipmentForm Model { get; set; } = default!;
+}

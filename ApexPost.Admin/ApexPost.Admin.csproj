@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Week 6 Part B: back-office admin panel (Blazor Web App, interactive server). Its only backend is ApexPost.Api:
+       it references the typed client and nothing from the database layers. -->
+  <PropertyGroup>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ApexPost.Client\ApexPost.Client.csproj" />
+    <ProjectReference Include="..\ApexPost.Observability\ApexPost.Observability.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ApexPost.Admin.Tests" />
+  </ItemGroup>
+</Project>

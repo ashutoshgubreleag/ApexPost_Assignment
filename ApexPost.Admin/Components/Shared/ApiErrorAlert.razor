@@ -1,0 +1,28 @@
+@if (Error is not null)
+{
+    <div class="alert alert-@(Error.Status is 409 or 404 ? "warning" : "danger")" role="alert">
+        <strong>@Error.Title</strong>
+        @if (Error.Status > 0)
+        {
+            <span class="badge text-bg-secondary ms-2">@Error.Status</span>
+        }
+        <div>@Error.Message</div>
+        @if (Error.FieldErrors.Count > 0)
+        {
+            <ul class="mb-0">
+                @foreach (var field in Error.FieldErrors)
+                {
+                    <li>@field</li>
+                }
+            </ul>
+        }
+        @if (Error.TraceId is not null)
+        {
+            <div class="small text-muted">Reference for support: @Error.TraceId</div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public ApiError? Error { get; set; }
+}

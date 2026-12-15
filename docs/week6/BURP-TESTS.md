@@ -28,6 +28,16 @@
    `COURIER` and `ADMIN` below mean those token values. Tokens expire after one minute here, so fetch a new one when you see "The access token has expired".
 4. For your partner key (B07c), run `dotnet user-secrets list --project .\ApexPost.Api`. **Keep the key out of the screenshot.**
 
+## Quick way: send everything through Burp
+
+With Burp started (proxy listening on `127.0.0.1:8080`) and both apps running, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\burp-requests.ps1
+```
+
+Then open **Proxy > HTTP history**, add the `X-Test-Id` header to find each test, and screenshot the request and response. The script takes about two minutes and leaves out B07c.
+
 ## Tests
 
 Every request starts with the line shown, then `Host: localhost:7153`, then the headers listed. POST requests also need `Content-Type: application/json`.

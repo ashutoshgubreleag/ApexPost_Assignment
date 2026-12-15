@@ -2,7 +2,7 @@
 
 Tools used so far: .NET analyzers (`AnalysisLevel=latest-recommended`, `AnalysisModeSecurity=All`, EF Core analyzers),
 NuGet vulnerability audit (`dotnet list package --vulnerable --include-transitive`), manual review of code and Git history.
-The Burp Suite section is still to be added. SonarQube (before: 4 vulnerabilities, after: 0, no security hotspots) is in `QUALITY-REPORT.md`.
+Burp Suite results are at the end. SonarQube (before: 4 vulnerabilities, after: 0, no security hotspots) is in `QUALITY-REPORT.md`.
 
 ## Findings
 
@@ -37,4 +37,25 @@ The Burp Suite section is still to be added. SonarQube (before: 4 vulnerabilitie
 
 ## Burp testing
 
-Pending.
+Burp Suite Community 2026.3.3, against `localhost` only. `scripts/burp-requests.ps1` sends the requests through Burp's proxy, so each appears in HTTP history. Full requests: `docs/week6/BURP-TESTS.md`.
+
+| ID | Test | Expected | Actual | Fix |
+|---|---|---|---|---|
+| B01 | No token | 401 | 401 | none needed |
+| B02 | Tampered signature | 401 | 401 | none needed |
+| B03 | Expired token | 401 | 401 | none needed |
+| B04 | Courier token edited to say Admin, then delete | 401 | 401 | none needed |
+| B05 | Wrong password | 401 | 401 | none needed |
+| B06 | Six wrong passwords in a minute | 429 on the 6th | 429 on the 6th | none needed |
+| B07a, B07b | Partner route with no key, wrong key | 401 | 401 | none needed |
+| B08 | Courier reads scan history | 403 | 403 | F2, re-test passed |
+| B09 | Courier uploads a scan as another courier | 403 | 403 | none needed |
+| B10 | Courier deletes a shipment | 403 | 403 | none needed |
+| B11 | Script tag as recipient name | stored as text | 201, stored as text | none needed |
+| B12, B13 | SQL injection in the `city` filter | 200, no items | 200 | none needed |
+| B14 | API security headers | present | 200 | F3 |
+| B15 | Cookie flags on admin `/login` | `secure`, `httponly`, `samesite=strict` | 200 | F7, `secure` was missing before |
+
+The right-partner-key case (B07c) was not run in Burp, to keep the key out of screenshots; the automated tests cover it.
+
+Screenshots: to be added as `docs/week6/burp-B??.png`.

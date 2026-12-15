@@ -175,7 +175,7 @@ public sealed partial class ShipmentTrackingService(
 
     /// <summary>Stores the accepted scans in one save, falling back to one at a time if another request won a race.</summary>
     private async Task<(int Accepted, int Duplicates)> StoreAsync(
-        string trackingNumber, TrackedShipment shipment, IReadOnlyList<ScanInput> ordered, CancellationToken cancellationToken)
+        string trackingNumber, TrackedShipment shipment, List<ScanInput> ordered, CancellationToken cancellationToken)
     {
         if (ordered.Count == 0)
         {

@@ -69,6 +69,7 @@
             </table>
         </div>
         <table class="totals mt">
+            <thead><tr><th scope="col">Item</th><th scope="col" class="num">Amount</th></tr></thead>
             <tr><td>Retail (ex tax)</td><td class="num">@Model.RetailNet</td></tr>
             <tr><td>Services (ex tax)</td><td class="num">@Model.ServicesNet</td></tr>
             <tr><td>Tax</td><td class="num">@tx.TaxAmount</td></tr>
@@ -93,7 +94,7 @@
                         </select>
                     </div>
                     <div><label for="qty">Quantity</label><input id="qty" type="number" name="Quantity" value="1" min="1" max="100" /></div>
-                    <div><label>&nbsp;</label><button type="submit" class="btn">Add</button></div>
+                    <div><span class="label-space" aria-hidden="true">&nbsp;</span><button type="submit" class="btn">Add</button></div>
                 </form>
             </div>
             <div class="card">
@@ -142,6 +143,7 @@
             <div class="card">
                 <h2>Money orders and identity checks</h2>
                 <table>
+                    <thead><tr><th scope="col">Reference</th><th scope="col">Detail</th><th scope="col">Status</th></tr></thead>
                     @foreach (var mo in Model.MoneyOrders)
                     {
                         <tr><td class="mono">@mo.SerialNumber</td><td>@mo.Amount to @mo.Recipient</td><td><span class="badge">@mo.Status</span></td></tr>

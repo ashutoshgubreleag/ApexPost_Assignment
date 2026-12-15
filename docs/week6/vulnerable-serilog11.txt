@@ -1,0 +1,4 @@
+  Determining projects to restore...
+C:\DotNetTraining\Day01\ApexPost\ApexPost_Assignment\ApexPost.Observability\ApexPost.Observability.csproj : error NU1903: Warning As Error: Package 'System.Text.Json' 11.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+C:\DotNetTraining\Day01\ApexPost\ApexPost_Assignment\ApexPost.Observability\ApexPost.Observability.csproj : error NU1903: Warning As Error: Package 'System.Text.Json' 11.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-mr7c-36pq-2g89
+  Failed to restore C:\DotNetTraining\Day01\ApexPost\ApexPost_Assignment\ApexPost.Observability\ApexPost.Observability.csproj (in 1.34 sec).

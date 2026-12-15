@@ -1,0 +1,28 @@
+@inherits LayoutComponentBase
+
+<nav class="navbar navbar-dark bg-dark px-3 mb-3">
+    <a class="navbar-brand" href="shipments">ApexPost Admin</a>
+    <AuthorizeView>
+        <Authorized>
+            <div class="d-flex align-items-center gap-3">
+                <a class="btn btn-sm btn-outline-light" href="shipments">Shipments</a>
+                <a class="btn btn-sm btn-outline-light" href="shipments/new">New shipment</a>
+                <span class="text-light small">@context.User.Identity?.Name</span>
+                <form method="post" action="logout">
+                    <AntiforgeryToken />
+                    <button type="submit" class="btn btn-sm btn-warning">Log out</button>
+                </form>
+            </div>
+        </Authorized>
+    </AuthorizeView>
+</nav>
+
+<main class="container">
+    @Body
+</main>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

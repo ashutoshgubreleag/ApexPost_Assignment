@@ -96,63 +96,10 @@ public sealed class SyncWorker(
     {
         var now = clock.GetUtcNow();
         var state = syncState.Get();
-        int pushed = 0, accepted = 0, warnings = 0, rejected = 0;
+        var tally = new PushTally();
         try
         {
-            // ---- PUSH (outbox) ----
-            while (true)
-            {
-                var batch = sales.ListByStatus(SaleStatus.Pending, BatchSize);
-                if (batch.Count == 0)
-                {
-                    break;
-                }
-
-                var response = await api.PushAsync(new PushTransactionsRequest(SyncContract.SchemaVersion, batch.Select(ToDto).ToList()), cancellationToken).ConfigureAwait(false);
-                var byId = response.Results.ToDictionary(r => r.LocalTransactionId);
-                foreach (var sale in batch)
-                {
-                    pushed++;
-                    if (!byId.TryGetValue(sale.LocalTransactionId, out var result))
-                    {
-                        sales.Save(sale with { Attempts = sale.Attempts + 1, LastAttemptAt = now, LastError = "No result returned; will retry." });
-                        continue;
-                    }
-
-                    var outcome = result.Outcome switch
-                    {
-                        "Accepted" or "AcceptedWithWarnings" => SaleStatus.Synced,
-                        "Rejected" => SaleStatus.Rejected,
-                        _ => SaleStatus.Invalid,
-                    };
-                    sales.Save(sale with
-                    {
-                        Status = outcome,
-                        Attempts = sale.Attempts + 1,
-                        LastAttemptAt = now,
-                        LastError = outcome == SaleStatus.Synced ? null : result.Message,
-                        ServerTransactionId = result.ServerTransactionId,
-                        Warnings = result.Warnings,
-                    });
-
-                    if (outcome == SaleStatus.Synced)
-                    {
-                        accepted++;
-                        warnings += result.Warnings.Count;
-                        MoveSoldUnitsToServer(sale);
-                    }
-                    else
-                    {
-                        rejected++;
-                        ReleaseLocalStock(sale);
-                    }
-                }
-
-                if (batch.Count < BatchSize)
-                {
-                    break;
-                }
-            }
+            await PushPendingAsync(now, tally, cancellationToken).ConfigureAwait(false);
 
             // ---- PULL (catalogue, prices, stock) ----
             var snapshot = await api.PullAsync(state.LastSnapshotAt, cancellationToken).ConfigureAwait(false);
@@ -161,7 +108,7 @@ public sealed class SyncWorker(
 
             _consecutiveFailures = 0;
             syncState.Save(state with { IsOnline = true, LastSuccessfulSyncAt = clock.GetUtcNow(), LastSnapshotAt = snapshot.GeneratedAtUtc, LastError = null });
-            return new SyncReport(true, pushed, accepted, warnings, rejected, snapshot.Products.Count, snapshot.Stock.Count, null);
+            return new SyncReport(true, tally.Pushed, tally.Accepted, tally.Warnings, tally.Rejected, snapshot.Products.Count, snapshot.Stock.Count, null);
         }
         catch (SyncUnavailableException ex)
         {
@@ -173,8 +120,85 @@ public sealed class SyncWorker(
             }
 
             syncState.Save(state with { IsOnline = false, LastError = ex.Message, LastErrorAt = now });
-            return new SyncReport(false, pushed, accepted, warnings, rejected, 0, 0, ex.Message);
+            return new SyncReport(false, tally.Pushed, tally.Accepted, tally.Warnings, tally.Rejected, 0, 0, ex.Message);
         }
+    }
+
+    /// <summary>PUSH (outbox): sends pending sales in batches until none are left.</summary>
+    private async Task PushPendingAsync(DateTimeOffset now, PushTally tally, CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            var batch = sales.ListByStatus(SaleStatus.Pending, BatchSize);
+            if (batch.Count == 0)
+            {
+                return;
+            }
+
+            var response = await api.PushAsync(new PushTransactionsRequest(SyncContract.SchemaVersion, batch.Select(ToDto).ToList()), cancellationToken).ConfigureAwait(false);
+            var byId = response.Results.ToDictionary(r => r.LocalTransactionId);
+            foreach (var sale in batch)
+            {
+                tally.Pushed++;
+                if (byId.TryGetValue(sale.LocalTransactionId, out var result))
+                {
+                    Apply(sale, result, now, tally);
+                }
+                else
+                {
+                    sales.Save(sale with { Attempts = sale.Attempts + 1, LastAttemptAt = now, LastError = "No result returned; will retry." });
+                }
+            }
+
+            if (batch.Count < BatchSize)
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>Records the server's answer for one sale and moves or releases its local stock.</summary>
+    private void Apply(PendingSale sale, OfflineSaleResultDto result, DateTimeOffset now, PushTally tally)
+    {
+        var outcome = result.Outcome switch
+        {
+            "Accepted" or "AcceptedWithWarnings" => SaleStatus.Synced,
+            "Rejected" => SaleStatus.Rejected,
+            _ => SaleStatus.Invalid,
+        };
+        sales.Save(sale with
+        {
+            Status = outcome,
+            Attempts = sale.Attempts + 1,
+            LastAttemptAt = now,
+            LastError = outcome == SaleStatus.Synced ? null : result.Message,
+            ServerTransactionId = result.ServerTransactionId,
+            Warnings = result.Warnings,
+        });
+
+        if (outcome == SaleStatus.Synced)
+        {
+            tally.Accepted++;
+            tally.Warnings += result.Warnings.Count;
+            MoveSoldUnitsToServer(sale);
+        }
+        else
+        {
+            tally.Rejected++;
+            ReleaseLocalStock(sale);
+        }
+    }
+
+    /// <summary>Running counts of one push, kept even when the network fails part-way.</summary>
+    private sealed class PushTally
+    {
+        public int Pushed { get; set; }
+
+        public int Accepted { get; set; }
+
+        public int Warnings { get; set; }
+
+        public int Rejected { get; set; }
     }
 
     /// <summary>The server now counts these units, so they move from the device-owned counter to ServerQuantity.</summary>

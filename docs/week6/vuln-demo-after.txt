@@ -1,0 +1,7 @@
+$ dotnet build ApexPost.Repositories   (fixed version)
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+$ dotnet test ApexPost.Admin.Tests --filter XssDemoTests   (fixed version)
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 312 ms - ApexPost.Admin.Tests.dll (net10.0)

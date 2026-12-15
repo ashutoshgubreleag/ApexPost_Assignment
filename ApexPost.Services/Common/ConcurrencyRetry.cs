@@ -17,7 +17,8 @@ public static class ConcurrencyRetry
         ArgumentNullException.ThrowIfNull(unitOfWork);
         ArgumentNullException.ThrowIfNull(useCase);
 
-        for (var attempt = 1; ; attempt++)
+        var attempt = 1;
+        while (true)
         {
             try
             {
@@ -30,6 +31,7 @@ public static class ConcurrencyRetry
                 // Small, growing, jittered pause so competing requests do not collide again in lock-step.
                 var delay = TimeSpan.FromMilliseconds(Random.Shared.Next(5, 20) * attempt);
                 await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
+                attempt++;
             }
         }
     }

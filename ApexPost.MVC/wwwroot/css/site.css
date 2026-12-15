@@ -80,6 +80,7 @@ tr.muted td { color: var(--muted); }
 form.inline { display: inline; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; }
 label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
+.label-space { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
 input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], select, textarea {
   width: 100%; padding: 8px 10px; border: 1px solid #c9ced8; border-radius: 7px; font: inherit; background: #fff; color: var(--ink);
 }

@@ -1,0 +1,88 @@
+@page "/shipments"
+@attribute [Authorize(Roles = AdminSession.AdminRole)]
+@rendermode InteractiveServer
+@inject AdminApi Api
+
+<PageTitle>Shipments</PageTitle>
+<h1 class="h3">Shipments</h1>
+
+<div class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select class="form-select" aria-label="Status" @bind="status">
+            <option value="">All statuses</option>
+            @foreach (var value in Enum.GetValues<TrackingStatus>())
+            {
+                <option value="@value">@value</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <input class="form-control" placeholder="City" aria-label="City" @bind="city" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary" @onclick="SearchAsync">Search</button>
+    </div>
+</div>
+
+<ApiErrorAlert Error="error" />
+
+@if (result is null)
+{
+    @if (error is null)
+    {
+        <p>Loading…</p>
+    }
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Tracking</th><th>Recipient</th><th>City</th><th>Weight (kg)</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var shipment in result.Items)
+            {
+                <tr>
+                    <td><a href="shipments/@shipment.TrackingNumber">@shipment.TrackingNumber</a></td>
+                    <td>@shipment.Recipient.Name</td>
+                    <td>@shipment.Recipient.City</td>
+                    <td>@ShipmentForm.ToDecimal(shipment.WeightKg)</td>
+                    <td><span class="badge text-bg-info">@shipment.Status</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-outline-secondary" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">Previous</button>
+        <span>Page @pageNumber of @Math.Max(1, TotalPages) (@ShipmentForm.ToDecimal(result.TotalCount) shipments)</span>
+        <button class="btn btn-outline-secondary" disabled="@(pageNumber >= TotalPages)" @onclick="() => GoToAsync(pageNumber + 1)">Next</button>
+    </div>
+}
+
+@code {
+    private const int PageSize = 10;
+    private ShipmentPageResponse? result;
+    private ApiError? error;
+    private string status = "";
+    private string city = "";
+    private int pageNumber = 1;
+
+    private int TotalPages => (int)ShipmentForm.ToDecimal(result?.TotalPages);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task SearchAsync() => GoToAsync(1);
+
+    private Task GoToAsync(int target)
+    {
+        pageNumber = target;
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        TrackingStatus? filter = Enum.TryParse<TrackingStatus>(status, out var parsed) ? parsed : null;
+        (result, error) = await Api.CallAsync(client => client.ListShipmentsAsync(
+            pageNumber, PageSize, filter, string.IsNullOrWhiteSpace(city) ? null! : city.Trim()));
+    }
+}

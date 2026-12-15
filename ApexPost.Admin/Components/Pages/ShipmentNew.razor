@@ -1,0 +1,37 @@
+@page "/shipments/new"
+@attribute [Authorize(Roles = AdminSession.AdminRole)]
+@rendermode InteractiveServer
+@inject AdminApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>New shipment</PageTitle>
+<h1 class="h3">New shipment</h1>
+
+<ApiErrorAlert Error="error" />
+
+<EditForm Model="model" OnValidSubmit="SaveAsync">
+    <DataAnnotationsValidator />
+    <div class="mb-3 col-md-4">
+        <label class="form-label" for="tracking">Tracking number</label>
+        <InputText id="tracking" class="form-control" @bind-Value="model.TrackingNumber" placeholder="APX-12345678" />
+        <ValidationMessage For="() => model.TrackingNumber" />
+    </div>
+    <ShipmentFields Model="model" />
+    <button type="submit" class="btn btn-primary mt-3">Create</button>
+    <a class="btn btn-link mt-3" href="shipments">Cancel</a>
+</EditForm>
+
+@code {
+    private readonly ShipmentForm model = new();
+    private ApiError? error;
+
+    private async Task SaveAsync()
+    {
+        var (created, failure) = await Api.CallAsync(client => client.CreateShipmentAsync(model.ToCreate()));
+        error = failure;
+        if (created is not null)
+        {
+            Navigation.NavigateTo($"/shipments/{created.TrackingNumber}");
+        }
+    }
+}

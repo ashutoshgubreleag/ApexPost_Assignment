@@ -1,0 +1,44 @@
+@page "/shipments/{TrackingNumber}/edit"
+@attribute [Authorize(Roles = AdminSession.AdminRole)]
+@rendermode InteractiveServer
+@inject AdminApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Edit @TrackingNumber</PageTitle>
+<h1 class="h3">Edit @TrackingNumber</h1>
+
+<ApiErrorAlert Error="error" />
+
+@if (model is not null)
+{
+    <EditForm Model="model" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ShipmentFields Model="model" />
+        <button type="submit" class="btn btn-primary mt-3">Save</button>
+        <a class="btn btn-link mt-3" href="shipments/@TrackingNumber">Cancel</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public string TrackingNumber { get; set; } = "";
+
+    private ShipmentForm? model;
+    private ApiError? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var (shipment, failure) = await Api.CallAsync(client => client.GetShipmentAsync(TrackingNumber));
+        error = failure;
+        model = shipment is null ? null : ShipmentForm.From(shipment);
+    }
+
+    private async Task SaveAsync()
+    {
+        var (saved, failure) = await Api.CallAsync(client => client.UpdateShipmentAsync(TrackingNumber, model!.ToUpdate()));
+        error = failure;
+        if (saved is not null)
+        {
+            Navigation.NavigateTo($"/shipments/{TrackingNumber}");
+        }
+    }
+}

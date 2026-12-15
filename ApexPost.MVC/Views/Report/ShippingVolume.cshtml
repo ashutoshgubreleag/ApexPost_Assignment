@@ -9,7 +9,7 @@
         <div><label for="from">From</label><input id="from" type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" /></div>
         <div><label for="to">To</label><input id="to" type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" /></div>
         <partial name="_BranchFilter" model="branch" />
-        <div><label>&nbsp;</label><button class="btn secondary" type="submit">Run</button></div>
+        <div><span class="label-space" aria-hidden="true">&nbsp;</span><button class="btn secondary" type="submit">Run</button></div>
     </form>
 </div>
 <div class="card table-wrap">

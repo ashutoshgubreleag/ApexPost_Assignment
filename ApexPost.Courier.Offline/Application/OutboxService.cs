@@ -61,33 +61,43 @@ public sealed class OutboxService
                 return new OutboxSyncResult(attempted, synced, failed, true, ex.Message);
             }
 
-            var processed = 0;
-            foreach (var scan in batch)
-            {
-                var outcome = outcomes.FirstOrDefault(o => o.ScanId == scan.ScanId);
-                if (outcome is null)
-                {
-                    continue;
-                }
+            var (batchSynced, batchFailed) = Record(batch, outcomes);
+            attempted += batchSynced + batchFailed;
+            synced += batchSynced;
+            failed += batchFailed;
 
-                _scans.Update(scan with { SyncStatus = outcome.Succeeded ? SyncStatus.Synced : SyncStatus.Failed });
-                processed++;
-                attempted++;
-                if (outcome.Succeeded)
-                {
-                    synced++;
-                }
-                else
-                {
-                    failed++;
-                }
-            }
-
-            if (processed == 0)
+            if (batchSynced + batchFailed == 0)
             {
                 // The uploader answered but did not mention any scan of the batch: stop instead of looping forever.
                 return new OutboxSyncResult(attempted, synced, failed, true, "The uploader returned no outcome for the batch.");
             }
         }
+    }
+
+    /// <summary>Marks each scan the uploader answered for; scans it did not mention stay Pending.</summary>
+    private (int Synced, int Failed) Record(IReadOnlyList<ShipmentScan> batch, IReadOnlyList<ScanUploadOutcome> outcomes)
+    {
+        var synced = 0;
+        var failed = 0;
+        foreach (var scan in batch)
+        {
+            var outcome = outcomes.FirstOrDefault(o => o.ScanId == scan.ScanId);
+            if (outcome is null)
+            {
+                continue;
+            }
+
+            _scans.Update(scan with { SyncStatus = outcome.Succeeded ? SyncStatus.Synced : SyncStatus.Failed });
+            if (outcome.Succeeded)
+            {
+                synced++;
+            }
+            else
+            {
+                failed++;
+            }
+        }
+
+        return (synced, failed);
     }
 }

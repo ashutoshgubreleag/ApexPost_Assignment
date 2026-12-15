@@ -1,0 +1,86 @@
+@page "/shipments/{TrackingNumber}"
+@attribute [Authorize(Roles = AdminSession.AdminRole)]
+@rendermode InteractiveServer
+@inject AdminApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>@TrackingNumber</PageTitle>
+<h1 class="h3">Shipment @TrackingNumber</h1>
+
+<ApiErrorAlert Error="error" />
+
+@if (shipment is not null)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@shipment.Status</dd>
+        <dt class="col-sm-3">Recipient</dt><dd class="col-sm-9">@shipment.Recipient.Name, @shipment.Recipient.Phone</dd>
+        <dt class="col-sm-3">Address</dt><dd class="col-sm-9">@shipment.Recipient.Address, @shipment.Recipient.City</dd>
+        <dt class="col-sm-3">Weight</dt><dd class="col-sm-9">@ShipmentForm.ToDecimal(shipment.WeightKg) kg</dd>
+        <dt class="col-sm-3">Created (UTC)</dt><dd class="col-sm-9">@shipment.CreatedAtUtc.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)</dd>
+    </dl>
+
+    <a class="btn btn-primary" href="shipments/@TrackingNumber/edit">Edit</a>
+    @if (confirmingDelete)
+    {
+        <span class="ms-2">Delete this shipment?</span>
+        <button class="btn btn-danger ms-2" @onclick="DeleteAsync">Yes, delete</button>
+        <button class="btn btn-secondary ms-1" @onclick="() => confirmingDelete = false">No</button>
+    }
+    else
+    {
+        <button class="btn btn-outline-danger ms-2" @onclick="() => confirmingDelete = true">Delete</button>
+    }
+    <p class="form-text">Status changes come from courier scans, so administrators cannot set a status by hand.</p>
+
+    <h2 class="h5 mt-4">Scan history</h2>
+    @if (scans is { Count: > 0 })
+    {
+        <table class="table table-sm">
+            <thead><tr><th>When (UTC)</th><th>Scan</th><th>Location</th><th>Signed by</th></tr></thead>
+            <tbody>
+                @foreach (var scan in scans)
+                {
+                    <tr>
+                        <td>@scan.ScannedAtUtc.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)</td>
+                        <td>@scan.ScanType</td>
+                        <td>@scan.Location</td>
+                        <td>@scan.RecipientSignatureName</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No scans recorded yet.</p>
+    }
+}
+<p><a href="shipments">Back to the list</a></p>
+
+@code {
+    [Parameter] public string TrackingNumber { get; set; } = "";
+
+    private ShipmentResponse? shipment;
+    private ICollection<ScanResponse>? scans;
+    private ApiError? error;
+    private bool confirmingDelete;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        (shipment, error) = await Api.CallAsync(client => client.GetShipmentAsync(TrackingNumber));
+        if (shipment is not null)
+        {
+            (scans, error) = await Api.CallAsync(client => client.GetScansAsync(TrackingNumber));
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        confirmingDelete = false;
+        error = await Api.SendAsync(client => client.DeleteShipmentAsync(TrackingNumber));
+        if (error is null)
+        {
+            Navigation.NavigateTo("/shipments");
+        }
+    }
+}

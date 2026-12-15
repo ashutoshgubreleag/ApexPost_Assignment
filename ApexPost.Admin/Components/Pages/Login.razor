@@ -1,0 +1,63 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@inject AdminSession Session
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h1 class="h3 mb-3">Administrator sign in</h1>
+        @if (Reason == "expired")
+        {
+            <div class="alert alert-info" role="alert">Your session expired. Please sign in again.</div>
+        }
+        <ApiErrorAlert Error="error" />
+
+        <EditForm Model="Input" FormName="login" OnValidSubmit="SignInAsync">
+            <DataAnnotationsValidator />
+            <div class="mb-3">
+                <label class="form-label" for="email">Email</label>
+                <InputText id="email" class="form-control" @bind-Value="Input!.Email" autocomplete="username" />
+                <ValidationMessage For="() => Input!.Email" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <InputText id="password" type="password" class="form-control" @bind-Value="Input!.Password" autocomplete="current-password" />
+                <ValidationMessage For="() => Input!.Password" />
+            </div>
+            <button type="submit" class="btn btn-primary">Sign in</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    // Static server rendering on purpose: writing the cookie needs the HTTP response.
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm] private LoginInput? Input { get; set; }
+    [SupplyParameterFromQuery] private string? Reason { get; set; }
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    private ApiError? error;
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task SignInAsync()
+    {
+        error = await Session.SignInAsync(HttpContext, Input!.Email, Input.Password);
+        if (error is null)
+        {
+            Navigation.NavigateTo(LocalUrl(ReturnUrl), forceLoad: true);
+        }
+    }
+
+    /// <summary>Only same-site paths, so a crafted link cannot redirect elsewhere after sign-in.</summary>
+    private static string LocalUrl(string? url) =>
+        url is { Length: > 1 } && url[0] == '/' && url[1] != '/' && url[1] != '\\' ? url : "/shipments";
+
+    public sealed class LoginInput
+    {
+        [Required] public string Email { get; set; } = string.Empty;
+        [Required] public string Password { get; set; } = string.Empty;
+    }
+}

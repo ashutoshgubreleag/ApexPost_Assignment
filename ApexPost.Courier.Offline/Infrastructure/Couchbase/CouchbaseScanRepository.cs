@@ -1,5 +1,6 @@
 using System.Globalization;
 using ApexPost.Courier.Offline.Domain;
+using ApexPost.Courier.Offline.Infrastructure.Security;
 using Couchbase.Lite;
 using Couchbase.Lite.Query;
 
@@ -10,7 +11,7 @@ namespace ApexPost.Courier.Offline.Infrastructure.Couchbase;
  * Enums are stored as strings and times as ISO-8601 UTC strings, so they sort and compare correctly in SQL++.
  * Every SQL++ query is parameterized ($name): user text is never concatenated into a query string.
  */
-public sealed class CouchbaseScanRepository(CourierDatabase db) : IScanRepository
+public sealed class CouchbaseScanRepository(CourierDatabase db, IFieldProtector? protector = null) : IScanRepository
 {
     private const string Source = CourierDatabase.QuerySource;
 
@@ -164,18 +165,18 @@ public sealed class CouchbaseScanRepository(CourierDatabase db) : IScanRepositor
             .OfType<ShipmentScan>()
             .ToList();
 
-    private static void Write(MutableDocument doc, ShipmentScan scan) =>
+    private void Write(MutableDocument doc, ShipmentScan scan) =>
         doc.SetString("type", "scan")
             .SetInt("schemaVersion", CourierDatabase.SchemaVersion)
             .SetString("trackingNumber", scan.TrackingNumber)
             .SetString("scanType", scan.ScanType.ToString())
             .SetString("courierId", scan.CourierId)
-            .SetString("location", scan.Location)
+            .SetString("location", protector is null ? scan.Location : protector.Protect(scan.Location))
             .SetString("scannedAtUtc", Iso.From(scan.ScannedAtUtc))
-            .SetString("notes", scan.Notes)
+            .SetString("notes", protector is null ? scan.Notes : protector.Protect(scan.Notes))
             .SetString("syncStatus", scan.SyncStatus.ToString());
 
-    private static ShipmentScan? Map(Document doc)
+    private ShipmentScan? Map(Document doc)
     {
         if (!ScanIds.TryParse(doc.Id, out var scanId))
         {
@@ -187,11 +188,13 @@ public sealed class CouchbaseScanRepository(CourierDatabase db) : IScanRepositor
             doc.GetString("trackingNumber") ?? string.Empty,
             ParseEnum(doc.GetString("scanType"), ScanType.Pickup),
             doc.GetString("courierId") ?? string.Empty,
-            doc.GetString("location") ?? string.Empty,
+            Reveal(doc.GetString("location")) ?? string.Empty,
             Iso.Parse(doc.GetString("scannedAtUtc")) ?? DateTimeOffset.MinValue,
-            doc.GetString("notes"),
+            Reveal(doc.GetString("notes")),
             ParseEnum(doc.GetString("syncStatus"), SyncStatus.Pending));
     }
+
+    private string? Reveal(string? stored) => protector is null ? stored : protector.Unprotect(stored);
 
     private static T ParseEnum<T>(string? value, T fallback)
         where T : struct, Enum =>

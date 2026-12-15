@@ -1,0 +1,13 @@
+dotnet test ApexPost.IntegrationTests --filter DebugRegressionTests   (on the planted-bug code, branch week6-debug-vs)
+
+[FAIL] UploadScans_BatchListedNewestFirst_StillEndsDelivered
+   Assert.Equal() Failure: Values differ
+   Expected: Delivered
+   Actual:   OutForDelivery
+
+[FAIL] ListAsync_FiveShipments_UsesAtMostTwoQueries
+   Assert.InRange() Failure: Value not in range
+   Range:  (1 - 2)
+   Actual: 7
+
+Failed!  - Failed: 2, Passed: 0, Skipped: 0, Total: 2

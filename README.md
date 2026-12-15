@@ -364,3 +364,36 @@ DESIGN.md §10 lists what each project proves.
 Week 3 is developed on `feature_Week3` with one commit per layer (domain, application, database,
 repositories, sync contracts, web, tests, terminal, docs) and merged through a pull request.
 `bin/`, `obj/`, `terminal-data/`, `artifacts/` and user-secrets are never committed.
+
+## Week 6: security, quality, observability and admin panel
+
+| Document | Content |
+|---|---|
+| [QUALITY-REPORT.md](QUALITY-REPORT.md) | SonarQube before and after, quality gate |
+| [SECURITY-FINDINGS.md](SECURITY-FINDINGS.md) | SAST findings, fixes and Burp testing (`docs/week6/BURP-TESTS.md`) |
+| [DEBUGGING-LOG.md](DEBUGGING-LOG.md) | Three debugging investigations |
+| [OBSERVABILITY.md](OBSERVABILITY.md) | Logging, masking, traces, metrics |
+| [ADMIN-PANEL.md](ADMIN-PANEL.md) | Admin panel: run instructions and decisions |
+| [MOBILE-SECURITY.md](MOBILE-SECURITY.md) | Courier app security |
+
+Run the admin panel (two terminals, user secrets already set for the API):
+
+```powershell
+dotnet run --project ApexPost.Api --launch-profile https
+```
+
+```powershell
+dotnet run --project ApexPost.Admin --launch-profile https
+```
+
+Then open https://localhost:7119 and sign in as `admin@apexpost.local` (demo password above).
+
+Code analysis with coverage (SonarQube, `$env:SONAR_TOKEN` set; pass `-HostUrl http://localhost:9001` if it runs on another port):
+
+```powershell
+.\scripts\sonar-scan.ps1
+```
+
+### AI usage
+
+Claude Code (Anthropic) was used for planning, code, tests and drafts of the Week 6 documents. The vulnerable demo code (`week6-vuln-demo`) and the three debugging bugs (`week6-debug-demo`, `week6-debug-vs`) were planted on purpose on branches that are never merged. GitHub Copilot use in earlier weeks is recorded in [COPILOT-LOG.md](COPILOT-LOG.md).

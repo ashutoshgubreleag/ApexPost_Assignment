@@ -19,6 +19,7 @@ The Burp Suite section is still to be added. SonarQube (before: 4 vulnerabilitie
 | S1 | SonarQube S4502 (x3) | CSRF protection disabled | `HomeController.cs`, `SyncController.cs` | Critical | Justified | `032ae5b` | Error pages change nothing; the sync API uses a device key header, not cookies. |
 | S2 | SonarQube S2245 | Weak random generator | `HistoricalDataSeeder.cs` | Major | Justified | `032ae5b` | Seeded demo data; a fixed seed is required and nothing is secret. |
 | F7 | Request testing | Cookie without Secure flag | `ApexPost.Admin/Program.cs` | Medium | Fixed | `e950b0e` | `Set-Cookie` for the antiforgery token on `/login` lacked `secure`. Test: `LoginPage_AntiforgeryCookie_IsSecureHttpOnlyAndSameSiteStrict` (failed before, passes after). |
+| F8 | Code review | Broken access control (by design) | `ShipmentsController.cs`, `ShipmentsV1Controller.cs` | Medium | Accepted risk | n/a | Any signed-in courier can create a shipment and edit any shipment (recipient, address, weight), because couriers register and correct parcels in the field. Delete and scan history are Admin only, and couriers can upload scans only under their own ID. Residual risk: a stolen or misused courier token could redirect a parcel. To tighten later: record who changed each shipment, or limit edits to shipments assigned to that courier. |
 
 ## Category review of the real code
 

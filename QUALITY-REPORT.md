@@ -23,6 +23,14 @@
 | Technical debt | 646 min (0.2%) | 486 min (0.1%) |
 | Quality gate | not defined | **Passed** |
 
+The SonarQube summary page groups issues by software quality, so its counts differ from the rows above:
+
+| Open issues on the summary page | Before | After |
+|---|---|---|
+| Security | 20 | 0 |
+| Reliability | 44 | 14 |
+| Maintainability | 110 | 89 |
+
 Overall coverage fell by 1.7 points while about 900 lines of code were added, mostly Blazor pages. The new code itself is 94.5% covered.
 
 ## Quality gate "ApexPost Week 6"

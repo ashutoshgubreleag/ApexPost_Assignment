@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using ApexPost.Database;
 using ApexPost.Models.Domain;
 using ApexPost.Models.ValueObjects;
@@ -41,6 +42,8 @@ public sealed partial class HistoricalDataSeeder(ApexPostDbContext db, BusinessR
             cancellationToken).ConfigureAwait(false);
     }
 
+    [SuppressMessage("SonarAnalyzer", "S2245", Justification = "Fictional demo history. A fixed seed is required so every run produces the same data; nothing here is a secret.")]
+    [SuppressMessage("SonarAnalyzer", "S3776", Justification = "Development-only data generator. Splitting it risks changing the order of random calls, and so the seeded data.")]
     private async Task<int> SeedHistoryAsync(int days, int transactionsPerBranchPerDay, CancellationToken cancellationToken)
     {
         var random = new Random(20261030);

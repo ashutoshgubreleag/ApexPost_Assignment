@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using ApexPost.Contracts;
 using ApexPost.Models.Domain;
@@ -28,6 +29,7 @@ namespace ApexPost.MVC.Controllers;
 [AllowAnonymous]
 [DeviceAuthenticated]
 [IgnoreAntiforgeryToken]
+[SuppressMessage("SonarAnalyzer", "S4502", Justification = "Device API authenticated by the X-Device-Key header, never by cookies, so a browser cannot be tricked into calling it.")]
 [EnableRateLimiting(WebServiceRegistration.DeviceRateLimitPolicy)]
 public sealed class SyncController(IOfflineSaleService offlineSales, IOptions<SyncOptions> options) : ControllerBase
 {

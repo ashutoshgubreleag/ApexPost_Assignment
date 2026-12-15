@@ -1,3 +1,5 @@
+// S3776 suppressed: a linear, console-only demo script for the offline store; no production code runs through it.
+#pragma warning disable S3776
 using ApexPost.Courier.Offline.Application;
 using ApexPost.Courier.Offline.Domain;
 using ApexPost.Courier.Offline.Harness;

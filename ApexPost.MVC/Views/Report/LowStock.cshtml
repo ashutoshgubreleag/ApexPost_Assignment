@@ -8,7 +8,7 @@
     <form method="get" class="row">
         <div><label for="threshold">Threshold</label><input id="threshold" type="number" name="threshold" value="@Model.Threshold" min="0" max="1000" /></div>
         <partial name="_BranchFilter" model="branch" />
-        <div><label>&nbsp;</label><button class="btn secondary" type="submit">Run</button></div>
+        <div><span class="label-space" aria-hidden="true">&nbsp;</span><button class="btn secondary" type="submit">Run</button></div>
     </form>
 </div>
 <div class="card table-wrap">

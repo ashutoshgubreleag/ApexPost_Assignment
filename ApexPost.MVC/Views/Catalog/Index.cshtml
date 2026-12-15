@@ -62,7 +62,7 @@
             </div>
             <div><label for="adj-qty">Change (+ receive, − write off)</label><input id="adj-qty" type="number" name="QuantityChange" value="10" min="-1000" max="1000" /></div>
             <div><label for="adj-reason">Reason</label><input id="adj-reason" type="text" name="Reason" placeholder="Delivery from DC" /></div>
-            <div><label>&nbsp;</label><button type="submit" class="btn">Apply</button></div>
+            <div><span class="label-space" aria-hidden="true">&nbsp;</span><button type="submit" class="btn">Apply</button></div>
         </form>
     </div>
 }
@@ -78,7 +78,7 @@
             </div>
             <div><label for="rev-pct">Change %</label><input id="rev-pct" type="number" name="PercentChange" value="5" min="-50" max="50" step="0.5" /></div>
             <div><label for="rev-reason">Reason</label><input id="rev-reason" type="text" name="Reason" placeholder="Supplier price increase" /></div>
-            <div><label>&nbsp;</label><button type="submit" class="btn" data-confirm="Revise all prices in this category?">Revise</button></div>
+            <div><span class="label-space" aria-hidden="true">&nbsp;</span><button type="submit" class="btn" data-confirm="Revise all prices in this category?">Revise</button></div>
         </form>
     </div>
 }

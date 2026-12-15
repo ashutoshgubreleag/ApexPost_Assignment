@@ -126,6 +126,17 @@ public sealed partial class ShipmentTrackingService(
         var shipment = await LoadAsync(trackingNumber, cancellationToken).ConfigureAwait(false);
         var owners = await shipments.GetScanOwnersAsync(scans.Select(s => s.ScanId).Distinct().ToList(), cancellationToken).ConfigureAwait(false);
 
+        var (candidates, duplicates, rejected) = Triage(shipment, scans, owners);
+        var ordered = candidates.OrderBy(s => s.ScannedAt).ToList();
+        var (accepted, racedDuplicates) = await StoreAsync(trackingNumber, shipment, ordered, cancellationToken).ConfigureAwait(false);
+
+        return new ScanUploadResult(accepted, duplicates + racedDuplicates, rejected);
+    }
+
+    /// <summary>Sorts a batch into scans to store, harmless repeats and rejections.</summary>
+    private static (List<ScanInput> Candidates, int Duplicates, List<RejectedScan> Rejected) Triage(
+        TrackedShipment shipment, IReadOnlyList<ScanInput> scans, IReadOnlyDictionary<Guid, int> owners)
+    {
         var duplicates = 0;
         var rejected = new List<RejectedScan>();
         var candidates = new List<ScanInput>();
@@ -136,21 +147,18 @@ public sealed partial class ShipmentTrackingService(
             if (scan.ScanId == Guid.Empty)
             {
                 rejected.Add(new RejectedScan(scan.ScanId, "ScanId is required."));
+                continue;
             }
-            else if (!seenInBatch.Add(scan.ScanId))
+
+            var repeatedInBatch = !seenInBatch.Add(scan.ScanId);
+            var stored = owners.TryGetValue(scan.ScanId, out var ownerId);
+            if (repeatedInBatch || (stored && ownerId == shipment.Id))
             {
-                duplicates++; // repeated inside the same request
+                duplicates++;
             }
-            else if (owners.TryGetValue(scan.ScanId, out var ownerId))
+            else if (stored)
             {
-                if (ownerId == shipment.Id)
-                {
-                    duplicates++;
-                }
-                else
-                {
-                    rejected.Add(new RejectedScan(scan.ScanId, "ScanId is already recorded for a different shipment."));
-                }
+                rejected.Add(new RejectedScan(scan.ScanId, "ScanId is already recorded for a different shipment."));
             }
             else if (Rejection(shipment, scan) is { } reason)
             {
@@ -162,32 +170,35 @@ public sealed partial class ShipmentTrackingService(
             }
         }
 
-        var ordered = candidates.OrderBy(s => s.ScannedAt).ToList();
-        var accepted = 0;
-        if (ordered.Count > 0)
-        {
-            foreach (var scan in ordered)
-            {
-                shipment.AddScan(scan.ScanId, scan.ScanType, scan.Location, scan.ScannedAt, scan.RecipientSignatureName);
-                shipment.AdvanceFor(scan.ScanType);
-            }
+        return (candidates, duplicates, rejected);
+    }
 
-            try
-            {
-                await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-                accepted = ordered.Count;
-            }
-            catch (DuplicateKeyException)
-            {
-                // Another request stored one of these ScanIds between our check and our insert (the
-                // unique index on ScanId won). Redo the batch one scan at a time and count the losers.
-                var retry = await InsertOneByOneAsync(trackingNumber, ordered, cancellationToken).ConfigureAwait(false);
-                accepted = retry.Accepted;
-                duplicates += retry.Duplicates;
-            }
+    /// <summary>Stores the accepted scans in one save, falling back to one at a time if another request won a race.</summary>
+    private async Task<(int Accepted, int Duplicates)> StoreAsync(
+        string trackingNumber, TrackedShipment shipment, IReadOnlyList<ScanInput> ordered, CancellationToken cancellationToken)
+    {
+        if (ordered.Count == 0)
+        {
+            return (0, 0);
         }
 
-        return new ScanUploadResult(accepted, duplicates, rejected);
+        foreach (var scan in ordered)
+        {
+            shipment.AddScan(scan.ScanId, scan.ScanType, scan.Location, scan.ScannedAt, scan.RecipientSignatureName);
+            shipment.AdvanceFor(scan.ScanType);
+        }
+
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return (ordered.Count, 0);
+        }
+        catch (DuplicateKeyException)
+        {
+            // Another request stored one of these ScanIds between our check and our insert (the
+            // unique index on ScanId won). Redo the batch one scan at a time and count the losers.
+            return await InsertOneByOneAsync(trackingNumber, ordered, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private async Task<(int Accepted, int Duplicates)> InsertOneByOneAsync(string trackingNumber, IReadOnlyList<ScanInput> scans, CancellationToken cancellationToken)

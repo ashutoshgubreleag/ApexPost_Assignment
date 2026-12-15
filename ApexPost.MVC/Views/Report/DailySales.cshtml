@@ -8,7 +8,7 @@
     <form method="get" class="row">
         <div><label for="date">Date</label><input id="date" type="date" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" /></div>
         <partial name="_BranchFilter" model="branch" />
-        <div><label>&nbsp;</label><button class="btn secondary" type="submit">Run</button></div>
+        <div><span class="label-space" aria-hidden="true">&nbsp;</span><button class="btn secondary" type="submit">Run</button></div>
     </form>
 </div>
 <div class="card table-wrap">

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ public sealed class HomeController : ApexPostController
     /// <summary>Friendly error page for browser requests (re-executed by the exception handler).</summary>
     [AllowAnonymous]
     [IgnoreAntiforgeryToken]
+    [SuppressMessage("SonarAnalyzer", "S4502", Justification = "Renders an error page only and changes nothing. A failed POST is re-executed here, so requiring a token would hide the real error.")]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
@@ -36,6 +38,7 @@ public sealed class HomeController : ApexPostController
 
     [AllowAnonymous]
     [IgnoreAntiforgeryToken]
+    [SuppressMessage("SonarAnalyzer", "S4502", Justification = "Renders an error page only and changes nothing. A failed POST is re-executed here, so requiring a token would hide the real error.")]
     [ActionName("StatusCode")]
     public IActionResult StatusCodePage([FromRoute] int id)
     {

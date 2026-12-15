@@ -1,5 +1,6 @@
 #if HAS_GENERATED_CLIENT
 using ApexPost.Client;
+using ApexPost.Client.Consumer;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -103,14 +104,17 @@ catch (HttpRequestException ex)
 
 return 0;
 
-internal sealed record DevToken(string AccessToken, DateTimeOffset ExpiresAtUtc);
-
-internal sealed class BearerHandler(string courierToken, string adminToken) : DelegatingHandler
+namespace ApexPost.Client.Consumer
 {
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    internal sealed record DevToken(string AccessToken, DateTimeOffset ExpiresAtUtc);
+
+    internal sealed class BearerHandler(string courierToken, string adminToken) : DelegatingHandler
     {
-        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", request.Method == HttpMethod.Delete ? adminToken : courierToken);
-        return base.SendAsync(request, cancellationToken);
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", request.Method == HttpMethod.Delete ? adminToken : courierToken);
+            return base.SendAsync(request, cancellationToken);
+        }
     }
 }
 #else

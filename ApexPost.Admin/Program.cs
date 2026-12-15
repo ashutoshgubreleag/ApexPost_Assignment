@@ -22,6 +22,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SameSite = SameSiteMode.Strict;
         options.SlidingExpiration = false;
     });
+// The antiforgery cookie is not Secure by default; the panel is HTTPS only.
+builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 

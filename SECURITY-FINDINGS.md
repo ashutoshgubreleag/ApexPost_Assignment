@@ -65,6 +65,11 @@ Evidence:
 
 ![Burp HTTP history of the test run](docs/week6/burp-history.png)
 
+- B09 in Burp: a courier sends a scan as another courier (token blacked out), and is refused with `COURIER_MISMATCH`. The response also shows the security headers (B14).
+
+![B09 request](docs/week6/burp-B09-request.png)
+![B09 response](docs/week6/burp-B09-response.png)
+
 - B11 in the admin panel, where the script tag shows as plain text:
 
 ![Script tag shown as text](docs/week6/burp-B11-admin.jpg)

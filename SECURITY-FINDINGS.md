@@ -2,7 +2,7 @@
 
 Tools used so far: .NET analyzers (`AnalysisLevel=latest-recommended`, `AnalysisModeSecurity=All`, EF Core analyzers),
 NuGet vulnerability audit (`dotnet list package --vulnerable --include-transitive`), manual review of code and Git history.
-SonarQube results and the Burp Suite section are still to be added.
+The Burp Suite section is still to be added. SonarQube (before: 4 vulnerabilities, after: 0, no security hotspots) is in `QUALITY-REPORT.md`.
 
 ## Findings
 
@@ -16,6 +16,8 @@ SonarQube results and the Burp Suite section are still to be added.
 | F6 | NuGet audit | Vulnerable dependency | `ApexPost.Observability.csproj` | High | Fixed | `e11c533` | `Serilog.AspNetCore` 11.0.1 brought `System.Text.Json` 11.0.0 (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89). Pinned to 10.0.0. Evidence: `docs/week6/vulnerable-serilog11.txt`. |
 | D1 | EF Core analyzer EF1002 | SQL injection (demo) | `ApexPost.Repositories/Demo/VulnerableSearchDemo.cs` | Critical | Fixed on demo branch | `a46e230` → `706d311` | Branch `week6-vuln-demo` only; never merged. |
 | D2 | Rendering test | XSS (demo) | `ApexPost.Admin/Components/Shared/VulnerableNotes.razor` | High | Fixed on demo branch | `a46e230` → `706d311` | `MarkupString` rendered `<img onerror>`; normal Razor output encodes it. Branch only. |
+| S1 | SonarQube S4502 (x3) | CSRF protection disabled | `HomeController.cs`, `SyncController.cs` | Critical | Justified | `032ae5b` | Error pages change nothing; the sync API uses a device key header, not cookies. |
+| S2 | SonarQube S2245 | Weak random generator | `HistoricalDataSeeder.cs` | Major | Justified | `032ae5b` | Seeded demo data; a fixed seed is required and nothing is secret. |
 
 ## Category review of the real code
 

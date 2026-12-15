@@ -61,6 +61,10 @@ The right-partner-key case (B07c) was not run in Burp, to keep the key out of sc
 Evidence:
 
 - `docs/week6/burp-evidence.txt`: each request and response from the run through Burp's proxy, written by the script (tokens and cookie values removed). These are text records, not screenshots of the Burp window.
+- Burp Proxy HTTP history of the run, with methods, URLs and status codes:
+
+![Burp HTTP history of the test run](docs/week6/burp-history.png)
+
 - B11 in the admin panel, where the script tag shows as plain text:
 
 ![Script tag shown as text](docs/week6/burp-B11-admin.jpg)

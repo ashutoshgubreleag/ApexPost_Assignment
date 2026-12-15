@@ -58,4 +58,9 @@ Burp Suite Community 2026.3.3, against `localhost` only. `scripts/burp-requests.
 
 The right-partner-key case (B07c) was not run in Burp, to keep the key out of screenshots; the automated tests cover it.
 
-Screenshots: to be added as `docs/week6/burp-B??.png`.
+Evidence:
+
+- `docs/week6/burp-evidence.txt`: each request and response from the run through Burp's proxy, written by the script (tokens and cookie values removed). These are text records, not screenshots of the Burp window.
+- B11 in the admin panel, where the script tag shows as plain text:
+
+![Script tag shown as text](docs/week6/burp-B11-admin.jpg)

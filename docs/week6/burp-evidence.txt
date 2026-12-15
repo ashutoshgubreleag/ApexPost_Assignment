@@ -1,0 +1,530 @@
+﻿=== B01  expected 401, got 401
+GET https://localhost:7153/api/v2/shipments
+X-Test-Id: B01
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json; charset=utf-8
+Date: Tue, 15 Dec 2026 04:08:53 GMT
+Www-Authenticate: Bearer
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 2ce9714658574175a77e66215899aa94
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"A valid bearer access token is required.","instance":"/api/v2/shipments","traceId":"44b3e357dade1ddb63b4631defb7da5d","correlationId":"2ce9714658574175a77e66215899aa94"}
+
+=== B02  expected 401, got 401
+GET https://localhost:7153/api/v2/shipments
+X-Test-Id: B02
+Authorization: Bearer <token removed>
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json; charset=utf-8
+Date: Tue, 15 Dec 2026 04:08:54 GMT
+Www-Authenticate: Bearer error="invalid_token"
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 60bdbbc2f80649d7840e861ed7e171b7
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"A valid bearer access token is required.","instance":"/api/v2/shipments","traceId":"5f69366db75fc0a09891b0d94f33a3a2","correlationId":"60bdbbc2f80649d7840e861ed7e171b7"}
+
+=== B04  expected 401, got 401
+DELETE https://localhost:7153/api/v2/shipments/APX-90000002
+X-Test-Id: B04
+Authorization: Bearer <token removed>
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json; charset=utf-8
+Date: Tue, 15 Dec 2026 04:08:54 GMT
+Www-Authenticate: Bearer error="invalid_token"
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 72c923ad657f40b991a5b3c446c88055
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"A valid bearer access token is required.","instance":"/api/v2/shipments/APX-90000002","traceId":"d9557137fa3aff7e53e745cbc3a8489f","correlationId":"72c923ad657f40b991a5b3c446c88055"}
+
+=== B05  expected 401, got 401
+POST https://localhost:7153/api/auth/token
+X-Test-Id: B05
+Content-Type: application/json
+
+{"email":"admin@apexpost.local","password":"wrong"}
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Tue, 15 Dec 2026 04:08:54 GMT
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 77c810b6110642c79e2989a349d81c8d
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"The email or password is incorrect.","instance":"/api/auth/token","traceId":"04a539d3bee10462830ab5269bb66c72","correlationId":"77c810b6110642c79e2989a349d81c8d"}
+
+=== B07a  expected 401, got 401
+GET https://localhost:7153/api/v2/partner/shipments/APX-90000002
+X-Test-Id: B07a
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Tue, 15 Dec 2026 04:08:54 GMT
+Www-Authenticate: ApiKey header="X-Api-Key"
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: ae565167bf024f52bbc72603389f4ef1
+
+{"type":"https://httpstatuses.io/401","title":"Unauthorized","status":401,"detail":"A valid X-Api-Key header is required.","instance":"/api/v2/partner/shipments/APX-90000002","traceId":"3ac81d48c8cb35d244374e36798f3c1b","correlationId":"ae565167bf024f52bbc72603389f4ef1"}
+
+=== B07b  expected 401, got 401
+GET https://localhost:7153/api/v2/partner/shipments/APX-90000002
+X-Test-Id: B07b
+X-Api-Key: wrong-key
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Tue, 15 Dec 2026 04:08:54 GMT
+Www-Authenticate: ApiKey header="X-Api-Key"
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: f886205d1c5e4429840c5f3400ce6b64
+
+{"type":"https://httpstatuses.io/401","title":"Unauthorized","status":401,"detail":"A valid X-Api-Key header is required.","instance":"/api/v2/partner/shipments/APX-90000002","traceId":"28466f727d2628d1d476804f6f98ba6b","correlationId":"f886205d1c5e4429840c5f3400ce6b64"}
+
+=== B08  expected 403, got 403
+GET https://localhost:7153/api/v2/shipments/APX-90000002/scans
+X-Test-Id: B08
+Authorization: Bearer <token removed>
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json; charset=utf-8
+Date: Tue, 15 Dec 2026 04:08:54 GMT
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: a9aab7dd8b7049ee8e0dd2b37120641b
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"Your role is not allowed to perform this action.","instance":"/api/v2/shipments/APX-90000002/scans","traceId":"9f56599672a52907f2dce078b732b797","correlationId":"a9aab7dd8b7049ee8e0dd2b37120641b"}
+
+=== B09  expected 403, got 403
+POST https://localhost:7153/api/v2/shipments/APX-90000002/scans
+X-Test-Id: B09
+Authorization: Bearer <token removed>
+Content-Type: application/json
+
+{"scans":[{"scanId":"3f2b7c1a-9d4e-4a51-8b0f-6c2d1e9a7b10","scanType":"Arrived","location":"Depot","scannedAtUtc":"2026-12-01T10:00:00Z","courierId":"C-2002"}]}
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json
+Date: Tue, 15 Dec 2026 04:08:55 GMT
+Api-Supported-Versions: 2.0
+Api-Deprecated-Versions: 1.0
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 154223f6cf69423d9ef901e7c3b2ff09
+
+{"type":"https://httpstatuses.io/403","title":"Forbidden","status":403,"detail":"A courier may only upload scans recorded under their own courierId.","instance":"/api/v2/shipments/APX-90000002/scans","errorCode":"COURIER_MISMATCH","traceId":"6013de4324286e4f391c1ff16ebc5499","correlationId":"154223f6cf69423d9ef901e7c3b2ff09"}
+
+=== B10  expected 403, got 403
+DELETE https://localhost:7153/api/v2/shipments/APX-90000002
+X-Test-Id: B10
+Authorization: Bearer <token removed>
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json; charset=utf-8
+Date: Tue, 15 Dec 2026 04:08:55 GMT
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 425443b9364e4e038eae59ad4cf52640
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"Your role is not allowed to perform this action.","instance":"/api/v2/shipments/APX-90000002","traceId":"90b66bf86316f341721fce3d5a15571a","correlationId":"425443b9364e4e038eae59ad4cf52640"}
+
+=== B11  expected 201, got 201
+POST https://localhost:7153/api/v2/shipments
+X-Test-Id: B11
+Authorization: Bearer <token removed>
+Content-Type: application/json
+
+{"trackingNumber":"APX-90000010","recipientName":"<script>alert(1)</script>","recipientPhone":"0400 000 000","address":"1 Test Street","city":"Sampleton","weightKg":1}
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 04:08:55 GMT
+Location: https://localhost:7153/api/v2/shipments/APX-90000010
+Api-Supported-Versions: 2.0
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 614c952043f2452bbd89fc2780478fe5
+
+{"trackingNumber":"APX-90000010","recipient":{"name":"<script>alert(1)</script>","phone":"0400 000 000","address":"1 Test Street","city":"Sampleton"},"weightKg":1.000,"status":"Created","createdAtUtc":"2026-12-15T04:08:56.276+00:00","latestScan":null}
+
+=== B12  expected 200, got 200
+GET https://localhost:7153/api/v2/shipments?city=%27%20OR%201%3D1--
+X-Test-Id: B12
+Authorization: Bearer <token removed>
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 04:08:55 GMT
+Api-Supported-Versions: 2.0
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 58dd410e2bc443ebbdd295e23d295d54
+
+{"items":[],"page":1,"pageSize":20,"totalCount":0,"totalPages":0}
+
+=== B13  expected 200, got 200
+GET https://localhost:7153/api/v2/shipments?city=%27%3B%20DROP%20TABLE%20TrackedShipments%3B--
+X-Test-Id: B13
+Authorization: Bearer <token removed>
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 04:08:55 GMT
+Api-Supported-Versions: 2.0
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 72397e312db34129af6f8f2157025513
+
+{"items":[],"page":1,"pageSize":20,"totalCount":0,"totalPages":0}
+
+=== B14  expected 200, got 200
+GET https://localhost:7153/api/v2/shipments
+X-Test-Id: B14
+Authorization: Bearer <token removed>
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 04:08:55 GMT
+Api-Supported-Versions: 2.0
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: b584972f577e47c49acd437e6b27461b
+
+{"items":[{"trackingNumber":"APX-90000010","recipient":{"name":"<script>alert(1)</script>","phone":"0400 000 000","address":"1 Test Street","city":"Sampleton"},"weightKg":1.000,"status":"Created","createdAtUtc":"2026-12-15T04:08:56.276+00:00","latestScan":null},{"trackingNumber":"APX-90000003","recipient":{"name":"Test Person","phone":"+61 400 000 111","address":"1 Example Street","city":"Melbourne"},"weightKg":2.000,"status":"Created","createdAtUtc":"2026-12-13T06:21:59.536+00:00","latestScan":{"scanType":"Departed","location":"Depot 3","scannedAtUtc":"2026-12-13T05:22:00+00:00"}},{"trackingNumber":"APX-90000002","recipient":{"name":"Test Person","phone":"+61 400 000 111","address":"1 Example Street","city":"Melbourne"},"weightKg":2.000,"status":"InTransit","createdAtUtc":"2026-12-13T06:19:59.875+00:00","latestScan":{"scanType":"Arrived","location":"Sydney Depot","scannedAtUtc":"2026-12-13T05:20:00+00:00"}},{"trackingNumber":"APX-16106339","recipient":{"name":"Ada Lovelace","phone":"+61 400 000 111","address":"12 Example Street","city":"Melbourne"},"weightKg":2.500,"status":"InTransit","createdAtUtc":"2026-11-10T05:43:32.636+00:00","latestScan":{"scanType":"Departed","location":"Melbourne Depot","scannedAtUtc":"2026-11-10T03:43:32.687+00:00"}},{"trackingNumber":"APX-10977529","recipient":{"name":"Grace Hopper","phone":"+61 400 000 111","address":"12 Example Street","city":"Sydney"},"weightKg":2.500,"status":"Created","createdAtUtc":"2026-11-10T05:41:53.454+00:00","latestScan":null},{"trackingNumber":"APX-47848547","recipient":{"name":"Ada Lovelace","phone":"+61 400 000 111","address":"12 Example Street","city":"Melbourne"},"weightKg":2.500,"status":"InTransit","createdAtUtc":"2026-11-10T05:41:52.954+00:00","latestScan":{"scanType":"Departed","location":"Melbourne Depot","scannedAtUtc":"2026-11-08T23:00:00+00:00"}},{"trackingNumber":"APX-13118314","recipient":{"name":"Ada Lovelace","phone":"+61 400 000 111","address":"12 Example Street","city":"Melbourne"},"weightKg":2.500,"status":"Created","createdAtUtc":"2026-11-10T05:41:39.021+00:00","latestScan":null},{"trackingNumber":"APX-27745831","recipient":{"name":"Ada Lovelace","phone":"+61 400 000 111","address":"12 Example Street","city":"Melbourne"},"weightKg":2.500,"status":"Created","createdAtUtc":"2026-11-10T05:41:29.237+00:00","latestScan":null},{"trackingNumber":"APX-57577939","recipient":{"name":"Ada Lovelace","phone":"+61 400 000 111","address":"12 Example Street","city":"Melbourne"},"weightKg":2.500,"status":"InTransit","createdAtUtc":"2026-11-10T04:59:24.196+00:00","latestScan":{"scanType":"Departed","location":"Melbourne Depot","scannedAtUtc":"2026-11-10T07:00:59.102+00:00"}},{"trackingNumber":"APX-50690050","recipient":{"name":"Ada Lovelace","phone":"+61 400 000 111","address":"12 Example Street","city":"Melbourne"},"weightKg":2.500,"status":"InTransit","createdAtUtc":"2026-11-09T10:03:38.124+00:00","latestScan":{"scanType":"Departed","location":"Melbourne Depot","scannedAtUtc":"2026-11-09T08:03:38.175+00:00"}},{"trackingNumber":"APX-80239712","recipient":{"name":"Ada Lovelace","phone":"+61 400 000 111","address":"12 Example Street","city":"Melbourne"},"weightKg":2.500,"status":"Created","createdAtUtc":"2026-11-09T10:02:23.466+00:00","latestScan":null},{"trackingNumber":"APX-83087027","recipient":{"name":"Ada Lovelace","phone":"+61 400 000 111","address":"12 Example Street","city":"Melbourne"},"weightKg":2.500,"status":"Created","createdAtUtc":"2026-11-09T09:59:05.611+00:00","latestScan":null},{"trackingNumber":"APX-58752576","recipient":{"name":"Ada Lovelace","phone":"+61 400 000 111","address":"12 Example Street","city":"Melbourne"},"weightKg":2.500,"status":"Created","createdAtUtc":"2026-11-09T09:54:50.539+00:00","latestScan":null}],"page":1,"pageSize":20,"totalCount":13,"totalPages":1}
+
+=== B15  expected 200, got 200
+GET https://localhost:7119/login
+X-Test-Id: B15
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Date: Tue, 15 Dec 2026 04:08:56 GMT
+Cache-Control: no-cache, no-store
+Pragma: no-cache
+Set-Cookie: .AspNetCore.Antiforgery.m_v6hArHpFg=<removed>; path=/; secure; samesite=strict; httponly
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Blazor-Enhanced-Nav: allow
+
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.026e6kk7rh.css" />
+    <link rel="stylesheet" href="app.5mgur18ql0.css" />
+    <link rel="stylesheet" href="ApexPost.Admin.3jdeuuncjr.styles.css" />
+
+    <link rel="icon" type="image/png" href="favicon.png">
+    <title>Sign in</title></head>
+
+<body><nav class="navbar navbar-dark bg-dark px-3 mb-3"><a class="navbar-brand" href="shipments">ApexPost Admin</a>
+    </nav>
+
+<main class="container">
+
+<div class="row justify-content-center"><div class="col-md-5"><h1 class="h3 mb-3">Administrator sign in</h1>
+
+        <form method="post" action="/login"><input type="hidden" name="_handler" value="login" /><input type="hidden" name="__RequestVerificationToken" value="CfDJ8K31yqbh1C1HnYrDVdJ2EgiVa0_XtqxGjgLR1_ezFoVsf6Eoq8gcuvMVFyaRPTkdZGI2mDrPRMDCORex0rICwpu2wCi_WUH8qXCvkEykkThByMQfgh3kga3zoQAOtYG9RMyarAuxxZXxgELx_OZkNtg" />
+            <div class="mb-3"><label class="form-label" for="email">Email</label>
+                <input id="email" autocomplete="username" name="Input.Email" class="form-control valid" value="" />
+                </div>
+            <div class="mb-3"><label class="form-label" for="password">Password</label>
+                <input id="password" type="password" autocomplete="current-password" name="Input.Password" class="form-control valid" value="" />
+                </div>
+            <button type="submit" class="btn btn-primary">Sign in</button></form></div></div></main>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">ðŸ—™</span></div>
+        <blazor-focus-on-navigate selector="h1"></blazor-focus-on-navigate>
+    <script type="module" src="Components/Layout/ReconnectModal.abdmv1u4y3.razor.js" b-y1uzwn1a2y></script>
+
+<dialog id="components-reconnect-modal" data-nosnippet b-y1uzwn1a2y><div class="components-reconnect-container" b-y1uzwn1a2y><div class="components-rejoining-animation" aria-hidden="true" b-y1uzwn1a2y><div b-y1uzwn1a2y></div>
+            <div b-y1uzwn1a2y></div></div>
+        <p class="components-reconnect-first-attempt-visible" b-y1uzwn1a2y>
+            Rejoining the server...
+        </p>
+        <p class="components-reconnect-repeated-attempt-visible" b-y1uzwn1a2y>
+            Rejoin failed... trying again in <span id="components-seconds-to-next-attempt" b-y1uzwn1a2y></span> seconds.
+        </p>
+        <p class="components-reconnect-failed-visible" b-y1uzwn1a2y>
+            Failed to rejoin.<br b-y1uzwn1a2y>Please retry or reload the page.
+        </p>
+        <button id="components-reconnect-button" class="components-reconnect-failed-visible" b-y1uzwn1a2y>
+            Retry
+        </button>
+        <p class="components-pause-visible" b-y1uzwn1a2y>
+            The session has been paused by the server.
+        </p>
+        <p class="components-resume-failed-visible" b-y1uzwn1a2y>
+            Failed to resume the session.<br b-y1uzwn1a2y>Please retry or reload the page.
+        </p>
+        <button id="components-resume-button" class="components-pause-visible components-resume-failed-visible" b-y1uzwn1a2y>
+            Resume
+        </button></div></dialog>
+    <script src="_framework/blazor.web.69gtqladhm.js"></script></body></html><!--Blazor-Web-Initializers:Ww0KICAiX2ZyYW1ld29yay9NaWNyb3NvZnQuTkVULlNkay5CbGF6b3JXZWIuSG90UmVsb2FkLmoxeXNxbTh2M2oubGliLm1vZHVsZS5qcyINCl0=--><!--Blazor-Server-Component-State:CfDJ8K31yqbh1C1HnYrDVdJ2EghTBjxsF/OP4yLo1Uk2PjRhBnrL91aTpqhTg6wbXVl+vHkeqaKzI09uVnSS75UT9FP419w3WY1Vl2ameXRE7uQTDHLuOu0Wki6bEMGT4G0a1viBAQD8MVP9aUKgxHF9T9JLOXlTLb8xLYk9S6icXABbabarefBM8pUe0S5WaeSiQSXwykquFOqdX88hbjA46au0ywEPnSFtETsygTxeplPeraGCs05MFPmvd2TjSY4AwzKr0TEQV1CgxP3JKpVopucI3DaZeRZbFMSP0B/iIUxUMCBXg7ZavTGE8bWayTKxZdgsWBW+4t+Mjy2qKskFSP/0I5XtUrOAtybwqq87BV+EtPgykvWgReRP+z2KPukT2KfNqI/9vxEGEy8EYPkRsRzPZJffx7j9mzNuVmmvUrG4CCKEDZwhmyuac5mYGGLF0eYjjlu0Uu/KpLQz61YkWULEsVszc75AmaGcFZio055u2d8keDeb9dz9rTWtiqVpe0nMVAJxK9759fZgUB2+UfSaRZ4m+Ck3Uzg7it1tbH12MJXfYcgb6lZhG1AQl7LXq7nzgsRR+vKO6dWMRJzr7vTKGEpjQfgm7popLku6An/3Z1PdWzBzF4oRXR0NPdfDsaLHuptvKv4SVEKc6phtNi85Su4bngBZrWnQQ8XCTB0jbxNw3xXsWRkeoMG100S9qm5d/HmhVkwY0VhHmU/OwJ8C/Ymh6eqptU/+B5TeAJH41dmBA+IUP2LOkLTGMr8HtLFqBuU2EGWx8x5m2uTZaEu/gjXPa1FqxihTkhGYxsfSaZuH1bLessW55YfVLXEAXmisVPj16mPPAiEbiqCGfy497xMj4LUue6j2rdgpe2UsDEPAc6lGw3rYSs/HQ5s7Efk/lK7nGQkovUtGWgnXth/ChIIZL990UYAtY1A8T0otYIaq7JE+rooakN8yDS0bhKM0/U8HnafBM6npwjwgbR33XIrafHgLJxT0NNJYNn2/C6DlSBT5l+N1uZBQKohpCat/MweOVB543ni/3EZvB+p0UijZzuV5eVwzdYKhw0gEqAgSeTCt2UK7N4/bz7zo6dEvLnGTsOYKi4p8CXno4wOD/oEgSZbK/f+ewcsATaxEteneBKQgOODjovxrin/azg==-->
+
+=== B03  expected 401, got 401
+GET https://localhost:7153/api/v2/shipments
+X-Test-Id: B03
+Authorization: Bearer <token removed>
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json; charset=utf-8
+Date: Tue, 15 Dec 2026 04:10:36 GMT
+Www-Authenticate: Bearer error="invalid_token", error_description="The token has expired"
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 8c27c8aa6bc34f9d8305281555ed3873
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"The access token has expired. Request a new one.","instance":"/api/v2/shipments","traceId":"2f6c602c1b2b9a1f4839476e310b70d8","correlationId":"8c27c8aa6bc34f9d8305281555ed3873"}
+
+=== B06.1  expected 401, got 401
+POST https://localhost:7153/api/auth/token
+X-Test-Id: B06.1
+Content-Type: application/json
+
+{"email":"admin@apexpost.local","password":"wrong"}
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Tue, 15 Dec 2026 04:10:36 GMT
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: cf0a27f8e494489a8e12587f67fed52e
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"The email or password is incorrect.","instance":"/api/auth/token","traceId":"d09eaf836f141d7a50fa0d6c1d549280","correlationId":"cf0a27f8e494489a8e12587f67fed52e"}
+
+=== B06.2  expected 401, got 401
+POST https://localhost:7153/api/auth/token
+X-Test-Id: B06.2
+Content-Type: application/json
+
+{"email":"admin@apexpost.local","password":"wrong"}
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Tue, 15 Dec 2026 04:10:36 GMT
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 1e38cc16769b43128c4bc7d99d45e93d
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"The email or password is incorrect.","instance":"/api/auth/token","traceId":"b835cbe99a179fff881452d4c4ad2333","correlationId":"1e38cc16769b43128c4bc7d99d45e93d"}
+
+=== B06.3  expected 401, got 401
+POST https://localhost:7153/api/auth/token
+X-Test-Id: B06.3
+Content-Type: application/json
+
+{"email":"admin@apexpost.local","password":"wrong"}
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Tue, 15 Dec 2026 04:10:36 GMT
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 84057fffb7664cc3b86be9651468f48a
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"The email or password is incorrect.","instance":"/api/auth/token","traceId":"07d713e5dd4d41c22e83f92cc91b1873","correlationId":"84057fffb7664cc3b86be9651468f48a"}
+
+=== B06.4  expected 401, got 401
+POST https://localhost:7153/api/auth/token
+X-Test-Id: B06.4
+Content-Type: application/json
+
+{"email":"admin@apexpost.local","password":"wrong"}
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Tue, 15 Dec 2026 04:10:37 GMT
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: f6224eb516be418f8831b02b92ab0430
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"The email or password is incorrect.","instance":"/api/auth/token","traceId":"4d21a6d00d9456810640b3470d95ecc3","correlationId":"f6224eb516be418f8831b02b92ab0430"}
+
+=== B06.5  expected 401, got 401
+POST https://localhost:7153/api/auth/token
+X-Test-Id: B06.5
+Content-Type: application/json
+
+{"email":"admin@apexpost.local","password":"wrong"}
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Tue, 15 Dec 2026 04:10:37 GMT
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 1faacf65471e4b2584638d61dde9de18
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"The email or password is incorrect.","instance":"/api/auth/token","traceId":"48c976e697ad4509fe4a9cbae2c3fcdc","correlationId":"1faacf65471e4b2584638d61dde9de18"}
+
+=== B06.6  expected 429, got 429
+POST https://localhost:7153/api/auth/token
+X-Test-Id: B06.6
+Content-Type: application/json
+
+{"email":"admin@apexpost.local","password":"wrong"}
+
+--- response
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/problem+json
+Date: Tue, 15 Dec 2026 04:10:37 GMT
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Correlation-Id: 40b98d58a2504b5ea2eb96e6574c9454
+
+{"title":"Too Many Requests","status":429,"instance":"/api/auth/token","traceId":"95827adc2b7e68c06559b9cb62f7dd9c","correlationId":"40b98d58a2504b5ea2eb96e6574c9454"}
+

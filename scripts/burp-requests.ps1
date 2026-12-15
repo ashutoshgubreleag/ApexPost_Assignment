@@ -1,7 +1,7 @@
 # Sends the Week 6 security tests (docs/week6/BURP-TESTS.md) through Burp's proxy, so each one appears in
 # Proxy > HTTP history. Localhost only. Start the API with a one-minute token lifetime first (see BURP-TESTS.md).
 # B07c (the real partner key) is left out on purpose so the key never appears in a screenshot.
-param([string]$Proxy = 'http://127.0.0.1:8080')
+param([string]$Proxy = 'http://127.0.0.1:8080', [string]$Evidence)
 $ErrorActionPreference = 'Stop'
 $api = 'https://localhost:7153'
 $admin = 'https://localhost:7119'
@@ -13,7 +13,8 @@ function Get-Token($id, $role) {
 }
 
 function Send-Test($id, $expected, $method, $url, $token, $body, $extra) {
-    $a = @('-sk', '-o', 'NUL', '-w', '%{http_code}', '-X', $method, $url, '-H', "X-Test-Id: $id")
+    $out = "$tmp.out"
+    $a = @('-sk', '-i', '-o', $out, '-w', '%{http_code}', '-X', $method, $url, '-H', "X-Test-Id: $id")
     if ($Proxy) { $a += @('-x', $Proxy) }
     if ($token) { $a += @('-H', "Authorization: Bearer $token") }
     if ($extra) { $a += @('-H', $extra) }
@@ -23,6 +24,15 @@ function Send-Test($id, $expected, $method, $url, $token, $body, $extra) {
     }
     $got = & curl.exe @a
     '{0,-5} expected {1}  got {2}  {3} {4}' -f $id, $expected, $got, $method, ($url -replace 'https://localhost:\d+', '')
+    if ($Evidence) {
+        # Exchange as sent and received, with tokens and cookie values removed.
+        $lines = @("=== $id  expected $expected, got $got", "$method $url", "X-Test-Id: $id")
+        if ($token) { $lines += 'Authorization: Bearer <token removed>' }
+        if ($extra) { $lines += $extra }
+        if ($body) { $lines += @('Content-Type: application/json', '', $body) }
+        $response = (Get-Content $out -Raw) -replace '(?im)^(Set-Cookie: [^=]+=)[^;]+', '$1<removed>'
+        Add-Content $Evidence ($lines + @('', '--- response', $response.TrimEnd(), '')) -Encoding utf8
+    }
 }
 
 $courier = Get-Token 'C-1001' 'Courier'
@@ -61,4 +71,4 @@ Write-Host 'Waiting 100 seconds so the courier token expires...'
 Start-Sleep 100
 Send-Test B03 401 GET $list $courier
 1..6 | ForEach-Object { Send-Test "B06.$_" $(if ($_ -eq 6) { 429 } else { 401 }) POST $login $null $badLogin }
-Remove-Item $tmp
+Remove-Item $tmp, "$tmp.out" -ErrorAction SilentlyContinue

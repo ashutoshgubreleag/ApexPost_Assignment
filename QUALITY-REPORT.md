@@ -77,4 +77,18 @@ Suppressions in code use `[SuppressMessage]` with the reason beside them.
 
 ## Screenshots
 
-To be added in `docs/week6/`: `sonar-before.jpg`, `sonar-after.jpg`, `sonar-quality-gate.jpg`.
+Before (`main`):
+
+![SonarQube summary of main](docs/week6/sonar-before.jpg)
+
+After (`week6-security-admin`):
+
+![SonarQube summary after the fixes](docs/week6/sonar-after.jpg)
+
+New code against the gate:
+
+![New code passes the quality gate](docs/week6/sonar-new-code.jpg)
+
+Gate definition:
+
+![ApexPost Week 6 quality gate conditions](docs/week6/sonar-quality-gate.jpg)

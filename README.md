@@ -369,7 +369,9 @@ repositories, sync contracts, web, tests, terminal, docs) and merged through a p
 
 | Document | Content |
 |---|---|
-| [SECURITY-FINDINGS.md](SECURITY-FINDINGS.md) | SAST findings and fixes |
+| [QUALITY-REPORT.md](QUALITY-REPORT.md) | SonarQube before and after, quality gate |
+| [SECURITY-FINDINGS.md](SECURITY-FINDINGS.md) | SAST findings, fixes and Burp testing (`docs/week6/BURP-TESTS.md`) |
+| [DEBUGGING-LOG.md](DEBUGGING-LOG.md) | Three debugging investigations |
 | [OBSERVABILITY.md](OBSERVABILITY.md) | Logging, masking, traces, metrics |
 | [ADMIN-PANEL.md](ADMIN-PANEL.md) | Admin panel: run instructions and decisions |
 | [MOBILE-SECURITY.md](MOBILE-SECURITY.md) | Courier app security |
@@ -386,7 +388,7 @@ dotnet run --project ApexPost.Admin --launch-profile https
 
 Then open https://localhost:7119 and sign in as `admin@apexpost.local` (demo password above).
 
-Code analysis with coverage (SonarQube on port 9000, `$env:SONAR_TOKEN` set):
+Code analysis with coverage (SonarQube, `$env:SONAR_TOKEN` set; pass `-HostUrl http://localhost:9001` if it runs on another port):
 
 ```powershell
 .\scripts\sonar-scan.ps1
@@ -394,4 +396,4 @@ Code analysis with coverage (SonarQube on port 9000, `$env:SONAR_TOKEN` set):
 
 ### AI usage
 
-Claude Code (Anthropic) was used for planning, code, tests and drafts of the Week 6 documents. GitHub Copilot use in earlier weeks is recorded in [COPILOT-LOG.md](COPILOT-LOG.md).
+Claude Code (Anthropic) was used for planning, code, tests and drafts of the Week 6 documents. The vulnerable demo code (`week6-vuln-demo`) and the three debugging bugs (`week6-debug-demo`, `week6-debug-vs`) were planted on purpose on branches that are never merged. GitHub Copilot use in earlier weeks is recorded in [COPILOT-LOG.md](COPILOT-LOG.md).

@@ -18,6 +18,7 @@ The Burp Suite section is still to be added. SonarQube (before: 4 vulnerabilitie
 | D2 | Rendering test | XSS (demo) | `ApexPost.Admin/Components/Shared/VulnerableNotes.razor` | High | Fixed on demo branch | `a46e230` → `706d311` | `MarkupString` rendered `<img onerror>`; normal Razor output encodes it. Branch only. |
 | S1 | SonarQube S4502 (x3) | CSRF protection disabled | `HomeController.cs`, `SyncController.cs` | Critical | Justified | `032ae5b` | Error pages change nothing; the sync API uses a device key header, not cookies. |
 | S2 | SonarQube S2245 | Weak random generator | `HistoricalDataSeeder.cs` | Major | Justified | `032ae5b` | Seeded demo data; a fixed seed is required and nothing is secret. |
+| F7 | Request testing | Cookie without Secure flag | `ApexPost.Admin/Program.cs` | Medium | Fixed | `e950b0e` | `Set-Cookie` for the antiforgery token on `/login` lacked `secure`. Test: `LoginPage_AntiforgeryCookie_IsSecureHttpOnlyAndSameSiteStrict` (failed before, passes after). |
 
 ## Category review of the real code
 

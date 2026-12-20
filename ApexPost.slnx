@@ -44,4 +44,5 @@
   <Project Path="ApexPost.Courier.Offline.Tests/ApexPost.Courier.Offline.Tests.csproj" />
   <Project Path="ApexPost.Courier.Core/ApexPost.Courier.Core.csproj" />
   <Project Path="ApexPost.Courier.Core.Tests/ApexPost.Courier.Core.Tests.csproj" />
+  <Project Path="ApexPost.Branch/ApexPost.Branch.csproj" />
 </Solution>

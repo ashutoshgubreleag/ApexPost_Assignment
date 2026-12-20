@@ -236,5 +236,5 @@ The raw body is never shown: a proxy's HTML page is ignored and the generic mess
 | `android-light-dashboard.png` | Android Shell, flyout button, live totals and the floating bottom bar |
 
 **Not captured (honest gap):** the remaining Android screens and the dark Android set, and the 409 / 429 / network-down shots. The Android emulator is very slow on this PC
-(frequent "not responding" dialogs) and `adb input` drops characters, so only the shots above were reliable. The 400 field errors are shown in `win-light-edit.png`'s New Shipment flow
-(live message text is quoted in section 9). The 409, 429 and offline paths are implemented in `ApiShipmentDataService` and listed with their triggers in section 11.
+(frequent "not responding" dialogs) and `adb input` drops characters, so only the shots above were reliable. The live 400 field errors ("Tracking number must look like APX-12345678.", "Phone number is not in a valid format.") were seen on the New Shipment form but no screenshot was saved
+(re-capture before submitting). The 409, 429 and offline paths are implemented in `ApiShipmentDataService` and listed with their triggers in section 11.

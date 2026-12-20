@@ -1,55 +1,56 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:svc="clr-namespace:ApexPost.Branch.Services"
              x:Class="ApexPost.Branch.Views.ShipmentEditPage"
-             Title="Shipment">
+             Title="{Binding PageTitle}">
     <!-- ScrollView holds the long form. Nothing scrollable (like a CollectionView) is inside it. -->
     <ScrollView>
         <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="2">
-            <Label x:Name="FormError" Style="{StaticResource ErrorLabel}" FontSize="14" IsVisible="False" Margin="0,0,0,6" />
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" FontSize="14" IsVisible="{Binding HasError}" Margin="0,0,0,6" />
 
             <Label Text="Tracking number" Style="{StaticResource FieldLabel}" />
-            <Entry x:Name="TrackingEntry" Placeholder="APX-12345678" Keyboard="Default" ReturnType="Next" />
-            <Label x:Name="TrackingError" Style="{StaticResource ErrorLabel}" IsVisible="False" />
+            <Entry Text="{Binding TrackingNumber}" Placeholder="APX-12345678" Keyboard="Default" ReturnType="Next"
+                   IsEnabled="{Binding IsEdit, Converter={StaticResource InvertedBool}}" />
+            <Label Text="{Binding TrackingError}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding TrackingError, Converter={StaticResource IsNotEmpty}}" />
 
             <Label Text="Recipient name" Style="{StaticResource FieldLabel}" />
-            <Entry x:Name="NameEntry" Placeholder="Full name" Keyboard="Text" ReturnType="Next" />
-            <Label x:Name="NameError" Style="{StaticResource ErrorLabel}" IsVisible="False" />
+            <Entry Text="{Binding RecipientName}" Placeholder="Full name" Keyboard="Text" ReturnType="Next" />
+            <Label Text="{Binding NameError}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding NameError, Converter={StaticResource IsNotEmpty}}" />
 
             <Label Text="Phone" Style="{StaticResource FieldLabel}" />
-            <Entry x:Name="PhoneEntry" Placeholder="+91 9876543210" Keyboard="Telephone" ReturnType="Next" />
-            <Label x:Name="PhoneError" Style="{StaticResource ErrorLabel}" IsVisible="False" />
+            <Entry Text="{Binding RecipientPhone}" Placeholder="+91 9876543210" Keyboard="Telephone" ReturnType="Next" />
+            <Label Text="{Binding PhoneError}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding PhoneError, Converter={StaticResource IsNotEmpty}}" />
 
             <Label Text="Address" Style="{StaticResource FieldLabel}" />
-            <Entry x:Name="AddressEntry" Placeholder="Street address" Keyboard="Text" ReturnType="Next" />
-            <Label x:Name="AddressError" Style="{StaticResource ErrorLabel}" IsVisible="False" />
+            <Entry Text="{Binding Address}" Placeholder="Street address" Keyboard="Text" ReturnType="Next" />
+            <Label Text="{Binding AddressError}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding AddressError, Converter={StaticResource IsNotEmpty}}" />
 
             <!-- Grid: City and weight sit side by side. -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <VerticalStackLayout Spacing="2">
                     <Label Text="City" Style="{StaticResource FieldLabel}" />
-                    <Picker x:Name="CityPicker" Title="Choose a city" ItemsSource="{x:Static svc:AppConstants.Cities}" />
-                    <Label x:Name="CityError" Style="{StaticResource ErrorLabel}" IsVisible="False" />
+                    <Picker Title="Choose a city" ItemsSource="{Binding Cities}" SelectedItem="{Binding City}" />
+                    <Label Text="{Binding CityError}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding CityError, Converter={StaticResource IsNotEmpty}}" />
                 </VerticalStackLayout>
                 <VerticalStackLayout Grid.Column="1" Spacing="2">
                     <Label Text="Weight (kg)" Style="{StaticResource FieldLabel}" />
-                    <Entry x:Name="WeightEntry" Placeholder="2.50" Keyboard="Numeric" ReturnType="Done" />
-                    <Label x:Name="WeightError" Style="{StaticResource ErrorLabel}" IsVisible="False" />
+                    <Entry Text="{Binding WeightText}" Placeholder="2.50" Keyboard="Numeric" ReturnType="Done" />
+                    <Label Text="{Binding WeightError}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding WeightError, Converter={StaticResource IsNotEmpty}}" />
                 </VerticalStackLayout>
             </Grid>
 
-            <VerticalStackLayout x:Name="StatusBox" IsVisible="False" Spacing="2">
+            <VerticalStackLayout IsVisible="{Binding IsEdit}" Spacing="2">
                 <Label Text="Status" Style="{StaticResource FieldLabel}" />
-                <Picker x:Name="StatusPicker" Title="Choose a status" ItemDisplayBinding="{Binding ., Converter={StaticResource StatusToText}}" />
+                <Picker Title="Choose a status" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}"
+                        ItemDisplayBinding="{Binding ., Converter={StaticResource StatusToText}}" />
             </VerticalStackLayout>
 
-            <ActivityIndicator x:Name="Busy" IsRunning="False" IsVisible="False" Margin="0,10,0,0" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Margin="0,10,0,0" />
 
             <HorizontalStackLayout Spacing="10" Margin="0,16,0,0">
-                <Button x:Name="SaveButton" Text="Save" Clicked="OnSaveClicked" />
-                <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Clicked="OnCancelClicked" />
-                <Button x:Name="DeleteButton" Text="Delete" Style="{StaticResource DangerButton}" IsVisible="False" Clicked="OnDeleteClicked" />
+                <Button Text="Save" Command="{Binding SaveCommand}" />
+                <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+                <Button Text="Delete" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}" IsVisible="{Binding IsEdit}" />
             </HorizontalStackLayout>
         </VerticalStackLayout>
     </ScrollView>

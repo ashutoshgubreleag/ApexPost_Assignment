@@ -1,30 +1,34 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              x:Class="ApexPost.Branch.Views.SettingsPage"
              Title="Settings">
-    <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="14">
-        <Border Style="{StaticResource Card}">
-            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
-                <Label Text="Dark theme" FontAttributes="Bold" VerticalOptions="Center" />
-                <Switch x:Name="DarkSwitch" Grid.Column="1" Toggled="OnThemeToggled" VerticalOptions="Center" />
-                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="Switches colours instantly: every colour is a DynamicResource." Style="{StaticResource Subtle}" />
-            </Grid>
-        </Border>
+    <Grid RowDefinitions="*,Auto">
+        <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="14">
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
+                    <Label Text="Dark theme" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding IsDark}" VerticalOptions="Center" />
+                    <Label Grid.Row="1" Grid.ColumnSpan="2" Text="Switches colours instantly: every colour is a DynamicResource." Style="{StaticResource Subtle}" />
+                </Grid>
+            </Border>
 
-        <Border Style="{StaticResource Card}">
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
-                <Label Text="Signed in as" Style="{StaticResource Subtle}" />
-                <Label x:Name="UserText" Grid.Column="1" />
-                <Label Grid.Row="1" Text="Role" Style="{StaticResource Subtle}" />
-                <Label x:Name="RoleText" Grid.Row="1" Grid.Column="1" />
-                <Label Grid.Row="2" Text="Platform" Style="{StaticResource Subtle}" />
-                <Label x:Name="PlatformText" Grid.Row="2" Grid.Column="1" />
-                <Label Grid.Row="3" Text="API address" Style="{StaticResource Subtle}" />
-                <Label x:Name="ApiText" Grid.Row="3" Grid.Column="1" />
-            </Grid>
-        </Border>
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+                    <Label Text="Signed in as" Style="{StaticResource Subtle}" />
+                    <Label Grid.Column="1" Text="{Binding UserName}" />
+                    <Label Grid.Row="1" Text="Role" Style="{StaticResource Subtle}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Role}" />
+                    <Label Grid.Row="2" Text="Platform" Style="{StaticResource Subtle}" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding Platform}" />
+                    <Label Grid.Row="3" Text="API address" Style="{StaticResource Subtle}" />
+                    <Label Grid.Row="3" Grid.Column="1" Text="{Binding ApiAddress}" />
+                </Grid>
+            </Border>
 
-        <Button Text="Sign out" Style="{StaticResource DangerButton}" Clicked="OnSignOutClicked" />
-    </VerticalStackLayout>
+            <Button Text="Sign out" Style="{StaticResource DangerButton}" Command="{Binding SignOutCommand}" />
+        </VerticalStackLayout>
+        <controls:FloatingBottomBar Grid.Row="1" ActiveRoute="settings" />
+    </Grid>
 </ContentPage>

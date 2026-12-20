@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:ext="clr-namespace:ApexPost.Branch.MarkupExtensions"
+             xmlns:svc="clr-namespace:ApexPost.Branch.Services"
+             x:Class="ApexPost.Branch.Views.ShipmentListPage"
+             Title="Shipments">
+    <!-- AbsoluteLayout: the list fills it, and the round "+" button floats over the bottom-right corner. -->
+    <AbsoluteLayout>
+        <Grid AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All"
+              RowDefinitions="Auto,Auto,*,Auto" Padding="{StaticResource PagePadding}" RowSpacing="10">
+
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Entry x:Name="SearchEntry" Placeholder="Search tracking number or name" ReturnType="Search" Completed="OnSearchCompleted" />
+                <Button Grid.Column="1" Text="Search" Clicked="OnSearchCompleted" />
+            </Grid>
+
+            <!-- FlexLayout: status filter chips wrap onto the next line when the screen is narrow. -->
+            <FlexLayout Grid.Row="1" Wrap="Wrap" Direction="Row" JustifyContent="Start">
+                <Button x:Name="ChipAll" Text="All" ClassId="" Style="{StaticResource ChipButton}" Clicked="OnChipClicked" />
+                <Button x:Name="ChipCreated" Text="Booked" ClassId="Created" TextColor="{ext:StatusColor Created}" BorderColor="{ext:StatusColor Created}" Style="{StaticResource ChipButton}" Clicked="OnChipClicked" />
+                <Button x:Name="ChipPickedUp" Text="Picked up" ClassId="PickedUp" TextColor="{ext:StatusColor PickedUp}" BorderColor="{ext:StatusColor PickedUp}" Style="{StaticResource ChipButton}" Clicked="OnChipClicked" />
+                <Button x:Name="ChipInTransit" Text="In transit" ClassId="InTransit" TextColor="{ext:StatusColor InTransit}" BorderColor="{ext:StatusColor InTransit}" Style="{StaticResource ChipButton}" Clicked="OnChipClicked" />
+                <Button x:Name="ChipOut" Text="Out for delivery" ClassId="OutForDelivery" TextColor="{ext:StatusColor OutForDelivery}" BorderColor="{ext:StatusColor OutForDelivery}" Style="{StaticResource ChipButton}" Clicked="OnChipClicked" />
+                <Button x:Name="ChipDelivered" Text="Delivered" ClassId="Delivered" TextColor="{ext:StatusColor Delivered}" BorderColor="{ext:StatusColor Delivered}" Style="{StaticResource ChipButton}" Clicked="OnChipClicked" />
+                <Button x:Name="ChipFailed" Text="Failed" ClassId="Failed" TextColor="{ext:StatusColor Failed}" BorderColor="{ext:StatusColor Failed}" Style="{StaticResource ChipButton}" Clicked="OnChipClicked" />
+            </FlexLayout>
+
+            <!-- The list sits directly in a star row: it is never nested in a ScrollView. -->
+            <CollectionView x:Name="List" Grid.Row="2" SelectionMode="Single" SelectionChanged="OnSelectionChanged">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="6" Padding="20">
+                        <Label Text="No shipments found" Style="{StaticResource Heading}" FontSize="18" HorizontalOptions="Center" />
+                        <Label Text="Try another search or filter, or create a new shipment." Style="{StaticResource Subtle}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+                                <Label Text="{Binding TrackingNumber}" FontAttributes="Bold" />
+                                <controls:StatusBadge Grid.Column="1" Status="{Binding Status}" />
+                                <Label Grid.Row="1" Text="{Binding RecipientName}" />
+                                <Label Grid.Row="2" Text="{Binding City}" Style="{StaticResource Subtle}" />
+                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding WeightKg, StringFormat='{0:0.00} kg'}" Style="{StaticResource Subtle}" HorizontalOptions="End" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Button x:Name="PrevButton" Text="Previous" Style="{StaticResource SecondaryButton}" Clicked="OnPrevClicked" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                    <Label x:Name="PageText" HorizontalOptions="Center" Style="{StaticResource Subtle}" />
+                    <ActivityIndicator x:Name="Busy" IsRunning="False" IsVisible="False" HeightRequest="20" />
+                    <Label x:Name="ErrorText" Style="{StaticResource ErrorLabel}" IsVisible="False" HorizontalOptions="Center" />
+                    <Button x:Name="RetryButton" Text="Retry" Style="{StaticResource SecondaryButton}" IsVisible="False" HorizontalOptions="Center" Clicked="OnRetryClicked" />
+                </VerticalStackLayout>
+                <Button x:Name="NextButton" Grid.Column="2" Text="Next" Style="{StaticResource SecondaryButton}" Clicked="OnNextClicked" />
+            </Grid>
+        </Grid>
+
+        <Button Text="+" Style="{StaticResource FabButton}" AbsoluteLayout.LayoutBounds="1,1,56,56"
+                AbsoluteLayout.LayoutFlags="PositionProportional" Margin="0,0,20,90" Clicked="OnNewClicked" />
+    </AbsoluteLayout>
+</ContentPage>

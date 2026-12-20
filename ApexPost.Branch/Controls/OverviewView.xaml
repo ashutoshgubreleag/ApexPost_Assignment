@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Details page, "Overview" tab. BindingContext is the Shipment. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Controls.OverviewView">
+    <ScrollView>
+        <!-- Grid: a label / value table. -->
+        <Border Style="{StaticResource Card}" Margin="0,4,0,0" VerticalOptions="Start">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="20" RowSpacing="12">
+                <Label Text="Status" Style="{StaticResource Subtle}" VerticalOptions="Center" />
+                <controls:StatusBadge Grid.Column="1" Status="{Binding Status}" />
+                <Label Grid.Row="1" Text="Recipient" Style="{StaticResource Subtle}" />
+                <Label Grid.Row="1" Grid.Column="1" Text="{Binding RecipientName}" FontAttributes="Bold" />
+                <Label Grid.Row="2" Text="Phone" Style="{StaticResource Subtle}" />
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding RecipientPhone}" />
+                <Label Grid.Row="3" Text="Address" Style="{StaticResource Subtle}" />
+                <Label Grid.Row="3" Grid.Column="1" Text="{Binding Address}" />
+                <Label Grid.Row="4" Text="City" Style="{StaticResource Subtle}" />
+                <Label Grid.Row="4" Grid.Column="1" Text="{Binding City}" />
+                <Label Grid.Row="5" Text="Weight" Style="{StaticResource Subtle}" />
+                <Label Grid.Row="5" Grid.Column="1" Text="{Binding WeightKg, StringFormat='{0:0.00} kg'}" />
+                <Label Grid.Row="6" Text="Created" Style="{StaticResource Subtle}" />
+                <Label Grid.Row="6" Grid.Column="1" Text="{Binding CreatedAtUtc, StringFormat='{0:dd MMM yyyy, HH:mm}'}" />
+            </Grid>
+        </Border>
+    </ScrollView>
+</ContentView>

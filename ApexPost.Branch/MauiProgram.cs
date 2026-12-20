@@ -6,6 +6,7 @@ public static class MauiProgram
 {
 	public static MauiApp CreateMauiApp()
 	{
+		HandlerCustomizations.Apply();
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()

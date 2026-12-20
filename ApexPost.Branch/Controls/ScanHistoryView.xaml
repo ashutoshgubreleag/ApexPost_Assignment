@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Details page, "Scan history" tab: the second CollectionView. It is not inside a ScrollView. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ApexPost.Branch.Controls.ScanHistoryView"
+             x:Name="root">
+    <Grid RowDefinitions="Auto,*" Margin="0,4,0,0">
+        <Label Text="{Binding Message, Source={x:Reference root}}" Style="{StaticResource ErrorLabel}"
+               IsVisible="{Binding Message, Source={x:Reference root}, Converter={StaticResource IsNotEmpty}}" />
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Scans, Source={x:Reference root}}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="No scans recorded yet." Style="{StaticResource Subtle}" HorizontalOptions="Center" Margin="0,30,0,0" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                            <Label Text="{Binding ScanType}" FontAttributes="Bold" />
+                            <Label Grid.Column="1" Text="{Binding When}" Style="{StaticResource Subtle}" />
+                            <Label Grid.Row="1" Text="{Binding Location}" Style="{StaticResource Subtle}" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding RecipientSignatureName, StringFormat='signed: {0}'}" Style="{StaticResource Subtle}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentView>

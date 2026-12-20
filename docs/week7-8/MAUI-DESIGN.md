@@ -223,3 +223,18 @@ The raw body is never shown: a proxy's HTML page is ignored and the generic mess
 - **What it was used for:** reading the repository and the API source; drafting the plan, the C# and XAML for `ApexPost.Branch`, `ApexPostAuthClient`, and these documents;
   installing and driving the Android emulator and capturing the screenshots; building and running the app against the live API.
 - **What I changed or checked:** *(student to complete before submitting: list your own edits, what you re-ran yourself, and which parts you can explain without help)*.
+
+## 13. Screenshot index (all against the live API)
+
+| File | Shows |
+|---|---|
+| `win-light-signin/dashboard/list/details/scans/edit.png` | the six Windows screens, light theme |
+| `win-dark-dashboard/list/settings.png` | dark theme switched at runtime |
+| `win-light-403-courier-scans.png` | real **403** (Courier opens Scan history) |
+| `win-light-session-expired.png` | real **401** on a data call, back at sign-in with "Session expired" |
+| `android-light-signin.png`, `android-light-401-signin.png` | Android sign-in, and the live 401 "Wrong user name or password." |
+| `android-light-dashboard.png` | Android Shell, flyout button, live totals and the floating bottom bar |
+
+**Not captured (honest gap):** the remaining Android screens and the dark Android set, and the 409 / 429 / network-down shots. The Android emulator is very slow on this PC
+(frequent "not responding" dialogs) and `adb input` drops characters, so only the shots above were reliable. The 400 field errors are shown in `win-light-edit.png`'s New Shipment flow
+(live message text is quoted in section 9). The 409, 429 and offline paths are implemented in `ApiShipmentDataService` and listed with their triggers in section 11.

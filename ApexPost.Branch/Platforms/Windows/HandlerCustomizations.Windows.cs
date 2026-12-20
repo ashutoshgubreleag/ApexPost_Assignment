@@ -14,11 +14,20 @@ public static partial class HandlerCustomizations
             handler.PlatformView.Padding = new Microsoft.UI.Xaml.Thickness(10, 8, 10, 8);
         });
 
-        // 2. Button: WinUI buttons use a regular weight; use semi-bold and a pointer-friendly padding for a desktop feel.
+        // 2. Button: WinUI buttons use a regular weight; use semi-bold and visible keyboard focus for a desktop feel.
         ButtonHandler.Mapper.AppendToMapping("ApexPostSemiBoldButton", (handler, _) =>
         {
             handler.PlatformView.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
             handler.PlatformView.UseSystemFocusVisuals = true;
+        });
+
+        // 3. Picker: the WinUI ComboBox draws Title as a header ABOVE the box, even after a choice is made.
+        //    Move it inside the box as placeholder text, as Android does.
+        PickerHandler.Mapper.ModifyMapping(nameof(IPicker.Title), (handler, picker, previous) =>
+        {
+            previous?.Invoke(handler, picker);
+            handler.PlatformView.Header = null;
+            handler.PlatformView.PlaceholderText = picker.Title;
         });
     }
 }

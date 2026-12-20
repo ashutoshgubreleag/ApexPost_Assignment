@@ -33,10 +33,10 @@
                 <Label Text="Quick actions" Style="{StaticResource Heading}" FontSize="18" Margin="0,8,0,0" />
                 <!-- FlexLayout: the tiles wrap onto a new line when the window is narrow. -->
                 <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start" AlignItems="Start">
-                    <Button Text="Shipments" Command="{Binding ShipmentsCommand}" Margin="0,0,10,10" />
-                    <Button Text="New shipment" Command="{Binding NewShipmentCommand}" Margin="0,0,10,10" />
-                    <Button Text="Settings" Style="{StaticResource SecondaryButton}" Command="{Binding SettingsCommand}" Margin="0,0,10,10" />
-                    <Button Text="Refresh" Style="{StaticResource SecondaryButton}" Command="{Binding LoadCommand}" Margin="0,0,10,10" />
+                    <Button Text="Shipments" Command="{Binding ShipmentsCommand}" Margin="0,0,10,10" FlexLayout.Shrink="0" />
+                    <Button Text="New shipment" Command="{Binding NewShipmentCommand}" Margin="0,0,10,10" FlexLayout.Shrink="0" />
+                    <Button Text="Settings" Style="{StaticResource SecondaryButton}" Command="{Binding SettingsCommand}" Margin="0,0,10,10" FlexLayout.Shrink="0" />
+                    <Button Text="Refresh" Style="{StaticResource SecondaryButton}" Command="{Binding LoadCommand}" Margin="0,0,10,10" FlexLayout.Shrink="0" />
                 </FlexLayout>
             </VerticalStackLayout>
         </ScrollView>

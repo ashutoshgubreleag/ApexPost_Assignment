@@ -18,7 +18,7 @@
                             <Label Text="{Binding ScanType}" FontAttributes="Bold" />
                             <Label Grid.Column="1" Text="{Binding When}" Style="{StaticResource Subtle}" />
                             <Label Grid.Row="1" Text="{Binding Location}" Style="{StaticResource Subtle}" />
-                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding RecipientSignatureName, StringFormat='signed: {0}'}" Style="{StaticResource Subtle}" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding RecipientSignatureName, StringFormat='signed: {0}'}" Style="{StaticResource Subtle}" IsVisible="{Binding RecipientSignatureName, Converter={StaticResource IsNotEmpty}}" />
                         </Grid>
                     </Border>
                 </DataTemplate>

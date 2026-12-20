@@ -28,6 +28,7 @@
             </Border>
 
             <Button Text="Sign out" Style="{StaticResource DangerButton}" Command="{Binding SignOutCommand}" />
+            <Button Text="Debug: expire my session" Style="{StaticResource SecondaryButton}" Command="{Binding ExpireSessionCommand}" IsVisible="{Binding ShowDebugTools}" />
         </VerticalStackLayout>
         <controls:FloatingBottomBar Grid.Row="1" ActiveRoute="settings" />
     </Grid>

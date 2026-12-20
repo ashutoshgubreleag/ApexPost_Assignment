@@ -41,6 +41,10 @@ public sealed partial class ApiShipmentDataService : IShipmentDataService
         return Start(token, new UserSession("Courier (dev token)", "Courier"));
     }
 
+    /// <summary>Debug aid: makes the stored JWT invalid so the next call gets a real 401 from the API (shows the "Session expired" return to sign-in).</summary>
+    public void CorruptTokenForTesting() =>
+        _http.DefaultRequestHeaders.Authorization = new("Bearer", "expired.session.token");
+
     public void SignOut()
     {
         CurrentUser = null;

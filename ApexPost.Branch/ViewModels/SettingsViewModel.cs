@@ -30,4 +30,13 @@ public sealed class SettingsViewModel : ViewModelBase
     public string ApiAddress => _data is InMemoryShipmentDataService ? "In-memory sample data (no network)" : App.Instance.Platform.ApiBaseAddress.ToString();
 
     public RelayCommand SignOutCommand { get; }
+    public RelayCommand ExpireSessionCommand => new(() => (_data as ApiShipmentDataService)?.CorruptTokenForTesting());
+
+    /// <summary>Debug builds only: lets the session-expired path be demonstrated against the live API.</summary>
+    public bool ShowDebugTools =>
+#if DEBUG
+        _data is ApiShipmentDataService;
+#else
+        false;
+#endif
 }

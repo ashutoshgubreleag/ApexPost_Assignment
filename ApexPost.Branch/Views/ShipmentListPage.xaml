@@ -5,9 +5,8 @@
              x:Class="ApexPost.Branch.Views.ShipmentListPage"
              Title="Shipments">
     <Grid RowDefinitions="*,Auto">
-        <!-- AbsoluteLayout: the list fills it, and the round "+" button floats over the bottom-right corner. -->
-        <AbsoluteLayout>
-            <Grid AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All"
+        <!-- Rows: search, chips, list (with the floating button), paging. -->
+            <Grid Grid.Row="0"
                   RowDefinitions="Auto,Auto,*,Auto" Padding="{StaticResource PagePadding}" RowSpacing="10">
 
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -26,16 +25,12 @@
                     </BindableLayout.ItemTemplate>
                 </FlexLayout>
 
-                <!-- The list sits directly in a star row: it is never nested in a ScrollView. -->
-                <CollectionView Grid.Row="2" ItemsSource="{Binding Items}" SelectionMode="Single" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                <!-- AbsoluteLayout in the star row: the list fills it and the round "+" floats over its bottom-right corner.
+                     The list is never nested in a ScrollView. -->
+                <AbsoluteLayout Grid.Row="2">
+                <CollectionView AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All" ItemsSource="{Binding Items}" SelectionMode="Single" SelectedItem="{Binding Selected, Mode=TwoWay}"
                                 SelectionChangedCommand="{Binding OpenCommand}"
                                 SelectionChangedCommandParameter="{Binding Source={RelativeSource Self}, Path=SelectedItem}">
-                    <CollectionView.EmptyView>
-                        <VerticalStackLayout VerticalOptions="Center" Spacing="6" Padding="20">
-                            <Label Text="No shipments found" Style="{StaticResource Heading}" FontSize="18" HorizontalOptions="Center" />
-                            <Label Text="Try another search or filter, or create a new shipment." Style="{StaticResource Subtle}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
-                        </VerticalStackLayout>
-                    </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource Card}" Margin="0,0,0,8">
@@ -50,6 +45,14 @@
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                 </CollectionView>
+                <VerticalStackLayout AbsoluteLayout.LayoutBounds="0.5,0.3,0.9,-1" AbsoluteLayout.LayoutFlags="PositionProportional,WidthProportional"
+                                     Spacing="6" IsVisible="{Binding IsEmpty}" InputTransparent="True">
+                    <Label Text="No shipments found" Style="{StaticResource Heading}" FontSize="18" HorizontalOptions="Center" />
+                    <Label Text="Try another search or filter, or create a new shipment." Style="{StaticResource Subtle}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                    <Button Text="+" Style="{StaticResource FabButton}" AbsoluteLayout.LayoutBounds="1,1,56,56"
+                            AbsoluteLayout.LayoutFlags="PositionProportional" Margin="0,0,16,8" Command="{Binding NewCommand}" />
+                </AbsoluteLayout>
 
                 <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                     <Button Text="Previous" Style="{StaticResource SecondaryButton}" Command="{Binding PreviousCommand}" />
@@ -63,9 +66,6 @@
                 </Grid>
             </Grid>
 
-            <Button Text="+" Style="{StaticResource FabButton}" AbsoluteLayout.LayoutBounds="1,1,56,56"
-                    AbsoluteLayout.LayoutFlags="PositionProportional" Margin="0,0,20,76" Command="{Binding NewCommand}" />
-        </AbsoluteLayout>
         <controls:FloatingBottomBar Grid.Row="1" ActiveRoute="shipments" />
     </Grid>
 </ContentPage>

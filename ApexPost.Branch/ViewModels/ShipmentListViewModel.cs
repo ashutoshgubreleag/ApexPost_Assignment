@@ -15,6 +15,7 @@ public sealed class ShipmentListViewModel : ViewModelBase
     private Shipment? _selected;
     private int _page = 1;
     private int _totalPages = 1;
+    private bool _isEmpty;
 
     public ShipmentListViewModel(IShipmentDataService data)
     {
@@ -58,6 +59,9 @@ public sealed class ShipmentListViewModel : ViewModelBase
     /// <summary>Two-way bound to the CollectionView so the highlight can be cleared after a tap.</summary>
     public Shipment? Selected { get => _selected; set => SetProperty(ref _selected, value); }
 
+    /// <summary>True only after a successful load returned nothing.</summary>
+    public bool IsEmpty { get => _isEmpty; private set => SetProperty(ref _isEmpty, value); }
+
     public AsyncRelayCommand LoadCommand { get; }
     public AsyncRelayCommand SearchCommand { get; }
     public AsyncRelayCommand NextCommand { get; }
@@ -68,12 +72,14 @@ public sealed class ShipmentListViewModel : ViewModelBase
 
     private async Task LoadAsync()
     {
+        IsEmpty = false;
         var result = await _data.GetShipmentsAsync(SearchText, _statusFilter, null, _page, AppConstants.PageSize);
         _page = result.Page;
         _totalPages = result.TotalPages;
         Items.Clear();
         foreach (var shipment in result.Items) Items.Add(shipment);
         PageText = $"Page {result.Page} of {result.TotalPages} · {result.TotalCount} shipments";
+        IsEmpty = Items.Count == 0;
         RaisePagingChanged();
     }
 

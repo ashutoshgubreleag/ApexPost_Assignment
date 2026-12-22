@@ -23,11 +23,21 @@ public static partial class HandlerCustomizations
 
         // 3. Picker: the WinUI ComboBox draws Title as a header ABOVE the box, even after a choice is made.
         //    Move it inside the box as placeholder text, as Android does.
-        PickerHandler.Mapper.ModifyMapping(nameof(IPicker.Title), (handler, picker, previous) =>
+        foreach (var property in new[] { nameof(IPicker.Title), nameof(IPicker.TitleColor) })
         {
-            previous?.Invoke(handler, picker);
-            handler.PlatformView.Header = null;
-            handler.PlatformView.PlaceholderText = picker.Title;
-        });
+            PickerHandler.Mapper.AppendToMapping(property == nameof(IPicker.Title) ? "ApexPostPickerTitle" : "ApexPostPickerTitleColor", MoveTitleInside);
+            PickerHandler.Mapper.ModifyMapping(property, (handler, picker, previous) =>
+            {
+                previous?.Invoke(handler, picker);
+                MoveTitleInside(handler, picker);
+            });
+        }
+    }
+
+    private static void MoveTitleInside(IPickerHandler handler, IPicker picker)
+    {
+        handler.PlatformView.Header = null;
+        handler.PlatformView.HeaderTemplate = null;
+        handler.PlatformView.PlaceholderText = picker.Title;
     }
 }

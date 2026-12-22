@@ -100,7 +100,7 @@ Android: AndroidX AppCompatEditText (EditText)      Windows: Microsoft.UI.Xaml.C
 |---|---|---|
 | Sign-in | `Grid` (centres) + `VerticalStackLayout` | a short vertical form; the Grid keeps it centred and `ContentColumn` limits the width on desktop |
 | Dashboard | `Grid` (stat cards), `FlexLayout` (quick actions), `ScrollView` | cards sit in fixed cells (2x2 on a phone, 1x4 on desktop through `OnIdiom`); action buttons wrap when narrow |
-| Shipments list | `Grid` (rows: search, chips, list, paging), `FlexLayout` (chips), `AbsoluteLayout` (floating "+"), `CollectionView` in a `*` row | chips wrap on a phone; the "+" must float over the list; the list gets the remaining height and is **not** nested in a ScrollView |
+| Shipments list | `Grid` (rows: search, chips, list, paging), `FlexLayout` (chips), `AbsoluteLayout` (floating "+"), `CollectionView` in a `*` row (the `AbsoluteLayout` wraps only the list) | chips wrap on a phone; the "+" must float over the list; the list gets the remaining height and is **not** nested in a ScrollView |
 | Shipment details | `Grid` (header, tab buttons, host), `Grid` label/value table, `ScrollView` (Overview), `CollectionView` (Scan history) | label/value pairs align in columns; each tab owns its scrolling |
 | Create / edit | `ScrollView` > `VerticalStackLayout`, `Grid` (city + weight), `HorizontalStackLayout` (buttons) | long form needs scrolling; two short fields share a row; buttons sit in a row |
 | Settings | `VerticalStackLayout` of `Border` cards with `Grid` rows | simple label/value rows |
@@ -120,7 +120,7 @@ dashboard cards change cells through `OnIdiom`; `OnPlatform` changes padding, fo
 | 1 | `Entry`, Windows (`AppendToMapping`) | The WinUI `TextBox` has square corners: round them (6) and use a hairline border and padding. |
 | 2 | `Button`, Android | Material buttons lift with a shadow and state animator, and the theme can upper-case text: make them flat (`StateListAnimator = null`, `Elevation = 0`, `SetAllCaps(false)`). |
 | 2 | `Button`, Windows | Semi-bold text and system focus visuals for keyboard users. |
-| 3 | `Picker`, Windows (`ModifyMapping("Title")`) | The WinUI `ComboBox` draws `Title` as a header above the box even after a choice is made: move it inside as placeholder text. |
+| 3 | `Picker`, Windows (`Title` and `TitleColor` mappings) | The WinUI `ComboBox` draws `Title` as a header above the box even after a choice is made: move it inside as placeholder text. |
 
 Plus the **visible Android/Windows differences** from `OnPlatform` in `Styles.xaml`: button corner radius (24 vs 6), body font size (16 vs 14), page padding (16 vs 28,20), card radius (18 vs 8).
 
@@ -219,22 +219,34 @@ The raw body is never shown: a proxy's HTML page is ignored and the generic mess
 
 ## 12. AI usage note
 
-- **Tool:** Claude Code (Anthropic), model Claude Sonnet 5.5, used as a pair-programming assistant in the Claude desktop app.
+- **Tool:** Claude Code (Anthropic), models Claude Sonnet 5.5 and 5.6, used as a pair-programming assistant in the Claude desktop app.
 - **What it was used for:** reading the repository and the API source; drafting the plan, the C# and XAML for `ApexPost.Branch`, `ApexPostAuthClient`, and these documents;
   installing and driving the Android emulator and capturing the screenshots; building and running the app against the live API.
 - **What I changed or checked:** *(student to complete before submitting: list your own edits, what you re-ran yourself, and which parts you can explain without help)*.
 
 ## 13. Screenshot index (all against the live API)
 
-| File | Shows |
-|---|---|
-| `win-light-signin/dashboard/list/details/scans/edit.png` | the six Windows screens, light theme |
-| `win-dark-dashboard/list/settings.png` | dark theme switched at runtime |
-| `win-light-403-courier-scans.png` | real **403** (Courier opens Scan history) |
-| `win-light-session-expired.png` | real **401** on a data call, back at sign-in with "Session expired" |
-| `android-light-signin.png`, `android-light-401-signin.png` | Android sign-in, and the live 401 "Wrong user name or password." |
-| `android-light-dashboard.png` | Android Shell, flyout button, live totals and the floating bottom bar |
+| Screen | Windows light / dark | Android light / dark |
+|---|---|---|
+| Sign-in | `win-light-signin` / `win-dark-signin` | `android-light-signin` / `android-dark-signin` |
+| Dashboard | `win-light-dashboard` / `win-dark-dashboard` | `android-light-dashboard` / `android-dark-dashboard` |
+| Shipments list | `win-light-list` / `win-dark-list` | `android-light-list` / `android-dark-list` |
+| Shipment details | `win-light-details` / `win-dark-details` | `android-light-details` / `android-dark-details` |
+| Scan history | `win-light-scans` / `win-dark-scans` | `android-light-scans` / `android-dark-scans` |
+| Create / edit | `win-light-edit` / `win-dark-edit` | `android-light-edit` / `android-dark-edit` |
+| Settings | `win-light-settings` / `win-dark-settings` | `android-light-settings` / `android-dark-settings` |
+| Flyout | side menu visible in every Windows shot | `android-dark-flyout` |
 
-**Not captured (honest gap):** the remaining Android screens and the dark Android set, and the 409 / 429 / network-down shots. The Android emulator is very slow on this PC
-(frequent "not responding" dialogs) and `adb input` drops characters, so only the shots above were reliable. The live 400 field errors ("Tracking number must look like APX-12345678.", "Phone number is not in a valid format.") were seen on the New Shipment form but no screenshot was saved
-(re-capture before submitting). The 409, 429 and offline paths are implemented in `ApiShipmentDataService` and listed with their triggers in section 11.
+| Behaviour | File |
+|---|---|
+| 400 field errors | `win-light-400-validation` |
+| 409 duplicate tracking number | `win-light-409-duplicate` |
+| 403 (Courier opens Scan history) | `win-light-403-courier-scans` |
+| 401 session expired, back at sign-in | `win-light-session-expired` |
+| 401 wrong password | `android-light-401-signin` |
+| 429 too many attempts | `win-light-429-rate-limit` |
+| Server unreachable, with Retry | `win-light-offline-retry` |
+| Delete confirmation | `win-light-delete-confirm` |
+| Empty list | `android-light-list-empty` |
+
+The error shots were taken on one platform each; the mapping code is shared. The 404 path was not triggered in the running app.

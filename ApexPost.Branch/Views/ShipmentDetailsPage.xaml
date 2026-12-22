@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
+             Title="Shipment">
+    <!-- Shell.FlyoutIcon would otherwise be drawn on pushed pages too, so name the back arrow here. -->
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IconOverride="back.png" />
+    </Shell.BackButtonBehavior>
+    <Grid Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource Heading}" />
+                <controls:StatusBadge Status="{Binding Shipment.Status}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1" Text="Edit" VerticalOptions="Start" Command="{Binding EditCommand}" />
+        </Grid>
+
+        <Label Grid.Row="1" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
+
+        <!-- Content switching: these two buttons swap which ContentView the host shows. The highlighted one follows IsOverview. -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Text="Overview" Style="{StaticResource SecondaryButton}" Command="{Binding ShowOverviewCommand}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsOverview}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="White" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button Grid.Column="1" Text="Scan history" Style="{StaticResource SecondaryButton}" Command="{Binding ShowScansCommand}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsScans}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="White" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+
+        <!-- Content host: one cell, two ContentViews. Only the active one is visible. -->
+        <Grid Grid.Row="3">
+            <controls:OverviewView IsVisible="{Binding IsOverview}" />
+            <controls:ScanHistoryView IsVisible="{Binding IsScans}" Scans="{Binding Scans}" Message="{Binding ScansMessage}" />
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- The flyout is the main structure. Each FlyoutItem's Route is what GoToAsync("//route") uses. Shell is never wrapped in a NavigationPage. -->
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:ApexPost.Branch.Views"
+       x:Class="ApexPost.Branch.AppShell"
+       Shell.BackgroundColor="{DynamicResource BarBackground}"
+       Shell.ForegroundColor="{OnPlatform Default=White, WinUI=#0B5FFF}"
+       Shell.TitleColor="White"
+       FlyoutIcon="menu.png"
+       Shell.FlyoutBackgroundColor="{DynamicResource CardBackground}"
+       FlyoutBehavior="{OnIdiom Phone=Flyout, Default=Locked}">
+
+    <Shell.FlyoutHeader>
+        <Grid BackgroundColor="{DynamicResource BarBackground}" Padding="20,28,20,20" RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
+            <Label Text="ApexPost" FontSize="24" FontAttributes="Bold" TextColor="White" />
+            <Label Grid.Row="1" Text="{Binding UserName}" TextColor="White" />
+            <Label Grid.Row="2" Text="{Binding Role}" TextColor="#BFD3FF" FontSize="12" />
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <FlyoutItem Title="Dashboard" Route="dashboard">
+        <ShellContent ContentTemplate="{DataTemplate views:DashboardPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="Shipments" Route="shipments">
+        <ShellContent ContentTemplate="{DataTemplate views:ShipmentListPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="New Shipment" Route="newshipment">
+        <ShellContent ContentTemplate="{DataTemplate views:ShipmentEditPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="Settings" Route="settings">
+        <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" />
+    </FlyoutItem>
+</Shell>

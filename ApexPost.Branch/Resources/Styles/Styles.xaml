@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Platform differences live here (OnPlatform), so pages stay identical on Android and Windows. -->
+    <OnPlatform x:Key="BodyFontSize" x:TypeArguments="x:Double" Default="15">
+        <On Platform="Android" Value="16" />
+        <On Platform="WinUI" Value="14" />
+    </OnPlatform>
+    <OnPlatform x:Key="ButtonCornerRadius" x:TypeArguments="x:Int32" Default="8">
+        <On Platform="Android" Value="24" />
+        <On Platform="WinUI" Value="6" />
+    </OnPlatform>
+    <OnPlatform x:Key="ButtonPadding" x:TypeArguments="Thickness" Default="16,10">
+        <On Platform="Android" Value="20,12" />
+        <On Platform="WinUI" Value="16,8" />
+    </OnPlatform>
+    <OnPlatform x:Key="PagePadding" x:TypeArguments="Thickness" Default="16">
+        <On Platform="Android" Value="16" />
+        <On Platform="WinUI" Value="28,20" />
+    </OnPlatform>
+    <OnPlatform x:Key="CardRadius" x:TypeArguments="x:Double" Default="12">
+        <On Platform="Android" Value="18" />
+        <On Platform="WinUI" Value="8" />
+    </OnPlatform>
+
+    <!-- Implicit styles: apply to every control of the type. -->
+    <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{DynamicResource PageBackground}" />
+    </Style>
+    <Style TargetType="NavigationPage">
+        <Setter Property="BarBackgroundColor" Value="{DynamicResource BarBackground}" />
+        <Setter Property="BarTextColor" Value="White" />
+    </Style>
+    <Style TargetType="Label">
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+    </Style>
+    <Style TargetType="Entry">
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource InputBackground}" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+    </Style>
+    <Style TargetType="Picker">
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="TitleColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource InputBackground}" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+    </Style>
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{StaticResource Primary}" />
+    </Style>
+
+    <!-- Explicit label styles. -->
+    <Style x:Key="Heading" TargetType="Label">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+    <Style x:Key="Subtle" TargetType="Label">
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style x:Key="FieldLabel" TargetType="Label" BasedOn="{StaticResource Subtle}">
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="Margin" Value="0,10,0,2" />
+    </Style>
+    <Style x:Key="ErrorLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource Danger}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!-- Buttons: a BasedOn chain. BaseButton is the root; the implicit style and the variants all build on it. -->
+    <Style x:Key="BaseButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="{StaticResource ButtonCornerRadius}" />
+        <Setter Property="Padding" Value="{StaticResource ButtonPadding}" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup Name="CommonStates">
+                    <VisualState Name="Normal" />
+                    <VisualState Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource Disabled}" />
+                            <Setter Property="TextColor" Value="White" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+    <Style TargetType="Button" BasedOn="{StaticResource BaseButton}" />
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+    </Style>
+    <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{StaticResource Primary}" />
+        <Setter Property="BorderColor" Value="{StaticResource Primary}" />
+        <Setter Property="BorderWidth" Value="1" />
+    </Style>
+    <Style x:Key="ChipButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="MinimumHeightRequest" Value="34" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+    </Style>
+    <Style x:Key="BarButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="Padding" Value="4,8" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="FabButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="CornerRadius" Value="28" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- Centres page content in a readable column on desktop; fills the width on a phone. -->
+    <Style x:Key="ContentColumn" TargetType="Layout">
+        <Setter Property="HorizontalOptions" Value="{OnIdiom Phone=Fill, Default=Center}" />
+        <Setter Property="WidthRequest" Value="{OnIdiom Phone=-1, Default=680}" />
+    </Style>
+
+    <!-- Card surface used by dashboard tiles, list rows and the details table. -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackground}" />
+        <Setter Property="Stroke" Value="{DynamicResource CardBorder}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="14" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="{StaticResource CardRadius}" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

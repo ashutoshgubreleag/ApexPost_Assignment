@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Views.ShipmentListPage"
+             Title="Shipments">
+    <Grid RowDefinitions="*,Auto">
+        <!-- Rows: search, chips, list (with the floating button), paging. -->
+            <Grid Grid.Row="0"
+                  RowDefinitions="Auto,Auto,*,Auto" Padding="{StaticResource PagePadding}" RowSpacing="10">
+
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Entry Text="{Binding SearchText}" Placeholder="Search tracking number or name" ReturnType="Search"
+                           ReturnCommand="{Binding SearchCommand}" />
+                    <Button Grid.Column="1" Text="Search" Command="{Binding SearchCommand}" />
+                </Grid>
+
+                <!-- FlexLayout: the status chips wrap onto the next line when the screen is narrow. -->
+                <FlexLayout Grid.Row="1" Wrap="Wrap" Direction="Row" JustifyContent="Start" BindableLayout.ItemsSource="{Binding Chips}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Button Text="{Binding Text}" Style="{StaticResource ChipButton}" Command="{Binding Command}" CommandParameter="{Binding .}"
+                                    BackgroundColor="{Binding Fill}" TextColor="{Binding Foreground}" BorderColor="{Binding Accent}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <!-- AbsoluteLayout in the star row: the list fills it and the round "+" floats over its bottom-right corner.
+                     The list is never nested in a ScrollView. -->
+                <AbsoluteLayout Grid.Row="2">
+                <CollectionView AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All" ItemsSource="{Binding Items}" SelectionMode="Single" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                                SelectionChangedCommand="{Binding OpenCommand}"
+                                SelectionChangedCommandParameter="{Binding Source={RelativeSource Self}, Path=SelectedItem}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+                                    <Label Text="{Binding TrackingNumber}" FontAttributes="Bold" />
+                                    <controls:StatusBadge Grid.Column="1" Status="{Binding Status}" />
+                                    <Label Grid.Row="1" Text="{Binding RecipientName}" />
+                                    <Label Grid.Row="2" Text="{Binding City}" Style="{StaticResource Subtle}" />
+                                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding WeightKg, StringFormat='{0:0.00} kg'}" Style="{StaticResource Subtle}" HorizontalOptions="End" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+                <VerticalStackLayout AbsoluteLayout.LayoutBounds="0.5,0.3,0.9,-1" AbsoluteLayout.LayoutFlags="PositionProportional,WidthProportional"
+                                     Spacing="6" IsVisible="{Binding IsEmpty}" InputTransparent="True">
+                    <Label Text="No shipments found" Style="{StaticResource Heading}" FontSize="18" HorizontalOptions="Center" />
+                    <Label Text="Try another search or filter, or create a new shipment." Style="{StaticResource Subtle}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                    <Button Text="+" Style="{StaticResource FabButton}" AbsoluteLayout.LayoutBounds="1,1,56,56"
+                            AbsoluteLayout.LayoutFlags="PositionProportional" Margin="0,0,16,8" Command="{Binding NewCommand}" />
+                </AbsoluteLayout>
+
+                <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Button Text="Previous" VerticalOptions="Center" Style="{StaticResource SecondaryButton}" Command="{Binding PreviousCommand}" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                        <Label Text="{Binding PageText}" HorizontalOptions="Center" Style="{StaticResource Subtle}" />
+                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="20" />
+                        <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" HorizontalOptions="Center" />
+                        <Button Text="Retry" Style="{StaticResource SecondaryButton}" IsVisible="{Binding CanRetry}" HorizontalOptions="Center" Command="{Binding LoadCommand}" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="2" Text="Next" VerticalOptions="Center" Style="{StaticResource SecondaryButton}" Command="{Binding NextCommand}" />
+                </Grid>
+            </Grid>
+
+        <controls:FloatingBottomBar Grid.Row="1" ActiveRoute="shipments" />
+    </Grid>
+</ContentPage>

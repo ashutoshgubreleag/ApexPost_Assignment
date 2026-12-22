@@ -49,6 +49,7 @@ a versioned and secured REST API, a generated client SDK and a .NET MAUI courier
 | `ApexPost.Client` / `ApexPost.Client.Consumer` | NSwag client SDK generated from `contracts/v2.json`, and a console app that uses it |
 | `ApexPost.Courier.Core` / `.Core.Tests` | Courier app logic: API client, Polly resilience, sync coordinator, JSON handling |
 | `ApexPost.Courier` | .NET MAUI courier app (Windows and Android). Not in `ApexPost.slnx`: it needs `dotnet workload install maui` |
+| `ApexPost.Branch` | **Weeks 7 and 8**: .NET MAUI branch staff app (Android and Windows) on the live API v2. Needs the MAUI workload and is in `ApexPost.slnx` |
 | `ApexPost.IntegrationTests` | SQL Server tests on disposable, migrated databases, plus the Week 5 end-to-end API test |
 | `ApexPost.UnitTests` | **Week 5**: isolated unit tests (Moq, fake `HttpMessageHandler`, `FakeTimeProvider`), the TDD rule, Copilot-assisted tests |
 | `ApexPost.Specs` | **Week 5**: BDD acceptance scenarios (Gherkin + Reqnroll) |
@@ -397,3 +398,57 @@ Code analysis with coverage (SonarQube, `$env:SONAR_TOKEN` set; pass `-HostUrl h
 ### AI usage
 
 Claude Code (Anthropic) was used for planning, code, tests and drafts of the Week 6 documents. The vulnerable demo code (`week6-vuln-demo`) and the three debugging bugs (`week6-debug-demo`, `week6-debug-vs`) were planted on purpose on branches that are never merged. GitHub Copilot use in earlier weeks is recorded in [COPILOT-LOG.md](COPILOT-LOG.md).
+
+---
+
+## Weeks 7 and 8: ApexPost Branch App (.NET MAUI)
+
+Design, handler explanation, layouts, navigation map, endpoint table and API limitations: [docs/week7-8/MAUI-DESIGN.md](docs/week7-8/MAUI-DESIGN.md).
+Plan: [docs/week7-8/WEEK7-8-PLAN.md](docs/week7-8/WEEK7-8-PLAN.md). Screenshots are in `docs/week7-8/`.
+
+**Needs:** .NET SDK 10 (`global.json` pins it), the MAUI workload (`dotnet workload install maui`), the Android SDK, and for Android an emulator (`ApexPostPixel`, API 36).
+`ApexPost.Branch` is part of `ApexPost.slnx`, so a machine without the MAUI workload can build the other projects with `dotnet build <project>` instead of the whole solution.
+
+### 1. Start the API
+
+The app needs the API running in **Development** (it uses the seeded demo staff and the `/dev/token` endpoint). The API redirects http to https, and the Android emulator cannot follow a redirect to
+`https://localhost`, so run **two** instances (no code change; the second one only avoids the redirect):
+
+```powershell
+# Windows app: https://localhost:7153
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+dotnet run --project .\ApexPost.Api --launch-profile https
+
+# Android emulator: http://localhost:5253 (a different terminal; http only, Development only)
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+dotnet run --no-build --project .\ApexPost.Api --no-launch-profile --urls http://localhost:5253
+```
+
+If you only run one platform you only need that one instance.
+
+### 2. Base addresses (set in one place per platform)
+
+| Platform | Address | File |
+|---|---|---|
+| Windows | `https://localhost:7153/` | `ApexPost.Branch/Platforms/Windows/PlatformInfo.cs` |
+| Android emulator | `http://10.0.2.2:5253/` (10.0.2.2 is the PC; the emulator does not trust the dev certificate, so plain http, **Development only**) | `ApexPost.Branch/Platforms/Android/PlatformInfo.cs` |
+
+The Android manifest allows cleartext traffic for this reason. A release build must use https and a real certificate.
+
+### 3. Run the app
+
+```powershell
+# Windows
+dotnet build .\ApexPost.Branch -f net10.0-windows10.0.19041.0
+.\ApexPost.Branch\bin\Debug\net10.0-windows10.0.19041.0\win-x64\ApexPost.Branch.exe
+
+# Android (start the emulator first, for example: emulator -avd ApexPostPixel)
+dotnet build .\ApexPost.Branch -f net10.0-android -t:Run
+```
+
+Sign in with `admin@apexpost.local` and the demo password from section 3 above. In Debug builds a "Dev: sign in as Courier" button uses `/dev/token`
+(needed to see Courier-only behaviour and the 403 responses). Switching to sample data without the API: change the one line in `App.CreateDataService` to `new InMemoryShipmentDataService()`.
+
+### AI usage (Weeks 7 and 8)
+
+Claude Code (Claude Sonnet 5.5) planned the work, wrote most of the C# and XAML and these documents, ran the emulator and captured the screenshots. See the AI usage note in [MAUI-DESIGN.md](docs/week7-8/MAUI-DESIGN.md#12-ai-usage-note).

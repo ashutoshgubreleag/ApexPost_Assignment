@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:ext="clr-namespace:ApexPost.Branch.MarkupExtensions"
+             x:Class="ApexPost.Branch.Views.DashboardPage"
+             Title="Dashboard">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="16">
+                <Label Text="{Binding Greeting}" Style="{StaticResource Heading}" />
+                <Label Text="Today at the branch" Style="{StaticResource Subtle}" Margin="0,-12,0,0" />
+
+                <!-- Grid: two columns of cards on a phone, one row of four on desktop (OnIdiom picks the cell). -->
+                <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <controls:StatCard Title="Shipments today" Value="{Binding Today}" Accent="{StaticResource Primary}"
+                                       Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="{OnIdiom Phone=2, Default=1}" />
+                    <controls:StatCard Title="In transit" Value="{Binding InTransit}" Accent="{ext:StatusColor InTransit}"
+                                       Grid.Row="0" Grid.Column="{OnIdiom Phone=2, Default=1}" Grid.ColumnSpan="{OnIdiom Phone=2, Default=1}" />
+                    <controls:StatCard Title="Delivered" Value="{Binding Delivered}" Accent="{ext:StatusColor Delivered}"
+                                       Grid.Row="{OnIdiom Phone=1, Default=0}" Grid.Column="{OnIdiom Phone=0, Default=2}" Grid.ColumnSpan="{OnIdiom Phone=2, Default=1}" />
+                    <controls:StatCard Title="Failed" Value="{Binding Failed}" Accent="{ext:StatusColor Failed}"
+                                       Grid.Row="{OnIdiom Phone=1, Default=0}" Grid.Column="{OnIdiom Phone=2, Default=3}" Grid.ColumnSpan="{OnIdiom Phone=2, Default=1}" />
+                </Grid>
+
+                <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" />
+                <VerticalStackLayout IsVisible="{Binding HasError}" Spacing="8">
+                    <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" />
+                    <Button Text="Retry" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start"
+                            Command="{Binding LoadCommand}" IsVisible="{Binding CanRetry}" />
+                </VerticalStackLayout>
+
+                <Label Text="Quick actions" Style="{StaticResource Heading}" FontSize="18" Margin="0,8,0,0" />
+                <!-- FlexLayout: the tiles wrap onto a new line when the window is narrow. -->
+                <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start" AlignItems="Start">
+                    <Button Text="Shipments" Command="{Binding ShipmentsCommand}" Margin="0,0,10,10" FlexLayout.Shrink="0" />
+                    <Button Text="New shipment" Command="{Binding NewShipmentCommand}" Margin="0,0,10,10" FlexLayout.Shrink="0" />
+                    <Button Text="Settings" Style="{StaticResource SecondaryButton}" Command="{Binding SettingsCommand}" Margin="0,0,10,10" FlexLayout.Shrink="0" />
+                    <Button Text="Refresh" Style="{StaticResource SecondaryButton}" Command="{Binding LoadCommand}" Margin="0,0,10,10" FlexLayout.Shrink="0" />
+                </FlexLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+        <controls:FloatingBottomBar Grid.Row="1" ActiveRoute="dashboard" />
+    </Grid>
+</ContentPage>

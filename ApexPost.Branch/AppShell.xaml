@@ -5,8 +5,9 @@
        xmlns:views="clr-namespace:ApexPost.Branch.Views"
        x:Class="ApexPost.Branch.AppShell"
        Shell.BackgroundColor="{DynamicResource BarBackground}"
-       Shell.ForegroundColor="White"
+       Shell.ForegroundColor="{OnPlatform Default=White, WinUI=#0B5FFF}"
        Shell.TitleColor="White"
+       FlyoutIcon="menu.png"
        Shell.FlyoutBackgroundColor="{DynamicResource CardBackground}"
        FlyoutBehavior="{OnIdiom Phone=Flyout, Default=Locked}">
 

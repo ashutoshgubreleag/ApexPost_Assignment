@@ -32,6 +32,7 @@ public sealed class ShipmentEditViewModel : ViewModelBase
 
     public bool IsEdit => _existing is not null;
     public string PageTitle => IsEdit ? "Edit shipment" : "New shipment";
+    public string NavigationIcon => _pushed ? "back.png" : "menu.png";
     public ObservableCollection<string> Cities { get; } = [];
     public IReadOnlyList<ShipmentStatus> Statuses => ShipmentStatusInfo.All;
 

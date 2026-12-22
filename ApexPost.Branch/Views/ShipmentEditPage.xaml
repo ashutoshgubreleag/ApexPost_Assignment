@@ -3,6 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="ApexPost.Branch.Views.ShipmentEditPage"
              Title="{Binding PageTitle}">
+    <!-- This page is both a flyout section and a pushed page, so the ViewModel picks the icon. -->
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IconOverride="{Binding NavigationIcon}" />
+    </Shell.BackButtonBehavior>
     <!-- ScrollView holds the long form. Nothing scrollable (like a CollectionView) is inside it. -->
     <ScrollView>
         <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="2">

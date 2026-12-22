@@ -55,14 +55,14 @@
                 </AbsoluteLayout>
 
                 <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                    <Button Text="Previous" Style="{StaticResource SecondaryButton}" Command="{Binding PreviousCommand}" />
+                    <Button Text="Previous" VerticalOptions="Center" Style="{StaticResource SecondaryButton}" Command="{Binding PreviousCommand}" />
                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                         <Label Text="{Binding PageText}" HorizontalOptions="Center" Style="{StaticResource Subtle}" />
                         <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="20" />
                         <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" HorizontalOptions="Center" />
                         <Button Text="Retry" Style="{StaticResource SecondaryButton}" IsVisible="{Binding CanRetry}" HorizontalOptions="Center" Command="{Binding LoadCommand}" />
                     </VerticalStackLayout>
-                    <Button Grid.Column="2" Text="Next" Style="{StaticResource SecondaryButton}" Command="{Binding NextCommand}" />
+                    <Button Grid.Column="2" Text="Next" VerticalOptions="Center" Style="{StaticResource SecondaryButton}" Command="{Binding NextCommand}" />
                 </Grid>
             </Grid>
 

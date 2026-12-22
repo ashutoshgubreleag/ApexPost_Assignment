@@ -222,7 +222,9 @@ The raw body is never shown: a proxy's HTML page is ignored and the generic mess
 - **Tool:** Claude Code (Anthropic), models Claude Sonnet 5.5 and 5.6, used as a pair-programming assistant in the Claude desktop app.
 - **What it was used for:** reading the repository and the API source; drafting the plan, the C# and XAML for `ApexPost.Branch`, `ApexPostAuthClient`, and these documents;
   installing and driving the Android emulator and capturing the screenshots; building and running the app against the live API.
-- **What I changed or checked:** *(student to complete before submitting: list your own edits, what you re-ran yourself, and which parts you can explain without help)*.
+- **What I changed or checked:** I directed the work in stages (plan, setup, Week 7, Week 8), asked what was still missing, approved retaking the screenshots, and asked for the untested 404 path,
+  the one-platform error evidence and the missing New Shipment shots to be closed. That last pass also found and fixed a missing menu icon on Android, an invisible back arrow on Windows and
+  stretched paging buttons. The code and documents were written by the AI tool.
 
 ## 13. Screenshot index (all against the live API)
 
@@ -233,20 +235,22 @@ The raw body is never shown: a proxy's HTML page is ignored and the generic mess
 | Shipments list | `win-light-list` / `win-dark-list` | `android-light-list` / `android-dark-list` |
 | Shipment details | `win-light-details` / `win-dark-details` | `android-light-details` / `android-dark-details` |
 | Scan history | `win-light-scans` / `win-dark-scans` | `android-light-scans` / `android-dark-scans` |
-| Create / edit | `win-light-edit` / `win-dark-edit` | `android-light-edit` / `android-dark-edit` |
+| New shipment | `win-light-newshipment` / `win-dark-newshipment` | `android-light-newshipment` / `android-dark-newshipment` |
+| Edit shipment | `win-light-edit` / `win-dark-edit` | `android-light-edit` / `android-dark-edit` |
 | Settings | `win-light-settings` / `win-dark-settings` | `android-light-settings` / `android-dark-settings` |
 | Flyout | side menu visible in every Windows shot | `android-dark-flyout` |
 
-| Behaviour | File |
-|---|---|
-| 400 field errors | `win-light-400-validation` |
-| 409 duplicate tracking number | `win-light-409-duplicate` |
-| 403 (Courier opens Scan history) | `win-light-403-courier-scans` |
-| 401 session expired, back at sign-in | `win-light-session-expired` |
-| 401 wrong password | `android-light-401-signin` |
-| 429 too many attempts | `win-light-429-rate-limit` |
-| Server unreachable, with Retry | `win-light-offline-retry` |
-| Delete confirmation | `win-light-delete-confirm` |
-| Empty list | `android-light-list-empty` |
+| Behaviour | Windows | Android |
+|---|---|---|
+| 400 field errors | `win-light-400-validation` | `android-light-400-validation` |
+| 401 wrong password | `win-light-401-signin` | `android-light-401-signin` |
+| 401 session expired, back at sign-in | `win-light-session-expired` | `android-light-session-expired` |
+| 403 (Courier opens Scan history) | `win-light-403-courier-scans` | `android-light-403-courier-scans` |
+| 404 shipment deleted elsewhere | `win-light-404-not-found` | `android-light-404-not-found` |
+| 409 duplicate tracking number | `win-light-409-duplicate` | `android-light-409-duplicate` |
+| 429 too many attempts | `win-light-429-rate-limit` | `android-light-429-rate-limit` |
+| Server unreachable, with Retry | `win-light-offline-retry` | `android-light-offline-retry` |
+| Delete confirmation | `win-light-delete-confirm` | `android-light-delete-confirm` |
+| Empty list | `win-light-list-empty` | `android-light-list-empty` |
 
-The error shots were taken on one platform each; the mapping code is shared. The 404 path was not triggered in the running app.
+The error shots were taken in the light theme.

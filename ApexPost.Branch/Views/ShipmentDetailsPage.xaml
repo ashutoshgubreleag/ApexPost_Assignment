@@ -4,6 +4,10 @@
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
              Title="Shipment">
+    <!-- Shell.FlyoutIcon would otherwise be drawn on pushed pages too, so name the back arrow here. -->
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IconOverride="back.png" />
+    </Shell.BackButtonBehavior>
     <Grid Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
             <VerticalStackLayout Spacing="4">

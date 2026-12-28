@@ -72,6 +72,8 @@ public static class MauiProgram
 		services.AddSingleton<DispatchBagViewModel>();
 		services.AddTransient<BagSummaryPage>();
 		services.AddTransient<BagSummaryViewModel>();
+		services.AddTransient<CsvImportPage>();
+		services.AddTransient<CsvImportViewModel>();
 		services.AddTransient<SettingsPage>();
 		services.AddTransient<SettingsViewModel>();
 	}

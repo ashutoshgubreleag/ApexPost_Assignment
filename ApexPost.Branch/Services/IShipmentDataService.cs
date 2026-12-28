@@ -22,7 +22,7 @@ public interface IShipmentDataService
     Task<ShipmentPage> GetShipmentsAsync(string? search, ShipmentStatus? status, string? city, int page, int pageSize);
     Task<Shipment> GetShipmentAsync(string trackingNumber);
     Task<IReadOnlyList<Scan>> GetScansAsync(string trackingNumber);
-    Task<Shipment> CreateShipmentAsync(Shipment shipment);
+    Task<Shipment> CreateShipmentAsync(Shipment shipment, CancellationToken cancellationToken = default);
     Task<Shipment> UpdateShipmentAsync(Shipment shipment);
     Task<Shipment> UpdateStatusAsync(string trackingNumber, ShipmentStatus status);
     Task DeleteShipmentAsync(string trackingNumber);

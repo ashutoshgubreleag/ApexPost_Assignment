@@ -17,6 +17,7 @@
             <conv:StatusToColorConverter x:Key="StatusToColor" />
             <conv:StatusToTextConverter x:Key="StatusToText" />
             <conv:BagFillToColorConverter x:Key="BagFillToColor" />
+            <conv:CsvStateToColorConverter x:Key="CsvStateToColor" />
             <conv:PhotoPathToImageConverter x:Key="PhotoPathToImage" />
             <conv:CoordinatesToTextConverter x:Key="CoordinatesToText" />
             <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="IsNotEmpty" />

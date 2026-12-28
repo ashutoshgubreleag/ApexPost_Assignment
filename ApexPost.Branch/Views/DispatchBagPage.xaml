@@ -9,6 +9,9 @@
              x:DataType="vm:DispatchBagViewModel"
              x:Name="Page"
              Title="Dispatch bag">
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IconOverride="back.png" />
+    </Shell.BackButtonBehavior>
     <ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}" EventName="Appearing" Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>

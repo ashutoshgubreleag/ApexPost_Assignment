@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.CsvImportPage"
+             x:DataType="vm:CsvImportViewModel"
+             x:Name="Page"
+             Title="CSV import">
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IconOverride="back.png" />
+    </Shell.BackButtonBehavior>
+    <!-- Leaving the page cancels a running import: nothing is sent that the user cannot watch. -->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}" EventName="Disappearing" Command="{Binding ImportCancelCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource SpaceMedium}">
+        <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
+            <Button Text="Choose CSV file" Command="{Binding PickCommand}" />
+            <Label Text="{Binding FileName}" Style="{StaticResource Subtle}" IsVisible="{Binding FileName, Converter={StaticResource IsNotEmpty}}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource Danger}" IsVisible="{Binding HasError}" />
+            <Label Text="{Binding ProgressText}" FontAttributes="Bold" IsVisible="{Binding ProgressText, Converter={StaticResource IsNotEmpty}}" />
+            <ProgressBar Progress="{Binding Progress}" ProgressColor="{DynamicResource Primary}" IsVisible="{Binding ProgressText, Converter={StaticResource IsNotEmpty}}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Groups}" IsGrouped="True">
+            <CollectionView.EmptyView>
+                <Label Text="No rows. Choose a file with the columns TrackingNumber, RecipientName, RecipientPhone, Address, City and WeightKg." Style="{StaticResource Subtle}" HorizontalTextAlignment="Center" Margin="0,24" />
+            </CollectionView.EmptyView>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="models:CsvRowGroup">
+                    <Label Text="{Binding Title}" FontAttributes="Bold" Margin="0,8" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:CsvRow">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                        <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
+                            <Label Text="{Binding Title}" FontAttributes="Bold" />
+                            <Label Text="{Binding Summary}" Style="{StaticResource Subtle}" />
+                            <Label Text="{Binding Detail}" TextColor="{Binding State, Converter={StaticResource CsvStateToColor}}"
+                                   IsVisible="{Binding Detail, Converter={StaticResource IsNotEmpty}}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Grid Grid.Row="2">
+            <Button Text="Import valid rows" Command="{Binding ImportCommand}" IsVisible="{Binding IsImporting, Converter={StaticResource InvertedBool}}" />
+            <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding ImportCancelCommand}" IsVisible="{Binding IsImporting}" />
+        </Grid>
+    </Grid>
+</ContentPage>

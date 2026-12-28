@@ -29,10 +29,9 @@
     <FlyoutItem Title="New Shipment" Route="newshipment">
         <ShellContent ContentTemplate="{DataTemplate views:ShipmentEditPage}" />
     </FlyoutItem>
-    <!-- Declared here rather than pushed, so the bag survives moving to another section and back. -->
-    <FlyoutItem Title="Dispatch bag" Route="dispatch-bag">
-        <ShellContent ContentTemplate="{DataTemplate views:DispatchBagPage}" />
-    </FlyoutItem>
+    <!-- These open registered routes on top of the section in view. -->
+    <MenuItem x:DataType="vm:ShellViewModel" Text="Dispatch bag" Command="{Binding OpenCommand}" CommandParameter="dispatch-bag" />
+    <MenuItem x:DataType="vm:ShellViewModel" Text="CSV import" Command="{Binding OpenCommand}" CommandParameter="csv-import" />
     <FlyoutItem Title="Settings" Route="settings">
         <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" />
     </FlyoutItem>

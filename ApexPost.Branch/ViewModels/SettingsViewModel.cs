@@ -26,6 +26,15 @@ public sealed partial class SettingsViewModel : ScanHostViewModel
         Theme = mode;
     }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BagLimitText))]
+    public partial double BagLimit { get; set; } = AppSettings.BagLimit;
+
+    public string BagLimitText => $"{(int)BagLimit} parcels";
+    public double MaxBagLimit => AppSettings.MaxBagLimit;
+
+    partial void OnBagLimitChanged(double value) => AppSettings.BagLimit = (int)value;
+
     public string UserName => _data.CurrentUser?.UserName ?? string.Empty;
     public string Role => _data.CurrentUser?.Role ?? string.Empty;
     public string Platform => _platform.PlatformName;

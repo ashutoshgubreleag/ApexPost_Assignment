@@ -1,3 +1,4 @@
+using ApexPost.Branch.Models;
 using ApexPost.Branch.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -6,16 +7,30 @@ namespace ApexPost.Branch.ViewModels;
 
 public enum ScanFlash { None, Accepted, Rejected }
 
-/// <summary>One scanner page for every purpose. It reads a tracking number and returns it to the page that opened it.</summary>
-public sealed partial class ScannerViewModel(IPermissionService permissions) : ViewModelBase, IQueryAttributable
+/// <summary>
+/// One scanner page for every purpose. It reads a tracking number and returns it to the page that opened it.
+/// For a dispatch bag it stays open instead, adding each parcel to the bag it was given until Done.
+/// </summary>
+public sealed partial class ScannerViewModel(IPermissionService permissions, BagPacker packer) : ViewModelBase, IQueryAttributable
 {
     private string _purpose = Routes.FindPurpose;
     private string _lastRejected = string.Empty;
     private bool _finished;
+    private DispatchBag? _bag;
+    private bool _adding;
+    private string _lastInBag = string.Empty;
+    private DateTime _lastInBagAt;
+
+    public bool IsBagMode => _bag is not null;
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
         if (query.TryGetValue(Routes.Purpose, out var purpose)) _purpose = (string)purpose;
+        if (query.TryGetValue(Routes.Bag, out var bag))
+        {
+            _bag = (DispatchBag)bag;
+            OnPropertyChanged(nameof(IsBagMode));
+        }
     }
 
     /// <summary>The camera preview runs only while this is true.</summary>
@@ -77,7 +92,7 @@ public sealed partial class ScannerViewModel(IPermissionService permissions) : V
 
         if (TrackingNumbers.IsValid(text))
         {
-            await AcceptAsync(text);
+            await UseAsync(text, fromCamera: true);
             return;
         }
 
@@ -92,7 +107,48 @@ public sealed partial class ScannerViewModel(IPermissionService permissions) : V
     }
 
     [RelayCommand(CanExecute = nameof(IsManualValid))]
-    private Task UseManualAsync() => _finished ? Task.CompletedTask : AcceptAsync(ManualText);
+    private Task UseManualAsync() => _finished ? Task.CompletedTask : UseAsync(ManualText, fromCamera: false);
+
+    [RelayCommand]
+    private Task DoneAsync()
+    {
+        _finished = true;
+        StopCamera();
+        return Nav.GoToAsync("..");
+    }
+
+    private Task UseAsync(string trackingNumber, bool fromCamera) =>
+        _bag is null ? AcceptAsync(trackingNumber) : AddToBagAsync(_bag, trackingNumber, fromCamera);
+
+    private async Task AddToBagAsync(DispatchBag bag, string trackingNumber, bool fromCamera)
+    {
+        // The camera keeps reporting the label in front of it: ignore it until it has been away for two seconds.
+        if (fromCamera && trackingNumber == _lastInBag && DateTime.UtcNow - _lastInBagAt < TimeSpan.FromSeconds(2))
+        {
+            _lastInBagAt = DateTime.UtcNow;
+            return;
+        }
+
+        if (_adding) return;
+        _adding = true;
+        try
+        {
+            _lastInBag = trackingNumber;
+            _lastRejected = string.Empty;
+            var (added, message) = await packer.AddAsync(bag, trackingNumber);
+            _lastInBagAt = DateTime.UtcNow;
+            StatusText = message;
+            Flash = added ? ScanFlash.Accepted : ScanFlash.Rejected;
+            Vibrate(added ? 120 : 400);
+            if (added && !fromCamera) ManualText = TrackingNumbers.Prefix;
+            await Task.Delay(800);
+            Flash = ScanFlash.None;
+        }
+        finally
+        {
+            _adding = false;
+        }
+    }
 
     private async Task AcceptAsync(string trackingNumber)
     {
@@ -105,9 +161,9 @@ public sealed partial class ScannerViewModel(IPermissionService permissions) : V
         await Nav.GoToAsync("..", (Routes.Scanned, trackingNumber), (Routes.Purpose, _purpose));
     }
 
-    private static void Vibrate()
+    private static void Vibrate(int milliseconds = 120)
     {
         if (DeviceInfo.Current.Platform == DevicePlatform.Android && Vibration.Default.IsSupported)
-            Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(120));
+            Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(milliseconds));
     }
 }

@@ -57,6 +57,7 @@ public partial class App : Application
     {
         _data.SignOut();
         WeakReferenceMessenger.Default.Reset();
+        _services.GetRequiredService<DispatchBagViewModel>().Reset();
         SetRoot(SignInRoot(message));
     }
 

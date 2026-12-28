@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.BagSummaryPage"
+             x:DataType="vm:BagSummaryViewModel"
+             Title="Bag summary">
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IconOverride="back.png" />
+    </Shell.BackButtonBehavior>
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceMedium}">
+            <Label Text="{Binding TotalsText}" Style="{StaticResource Heading}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Cities}" Spacing="{StaticResource SpaceSmall}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CityTotal">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding City}" />
+                                <Label Grid.Column="1" Text="{Binding Count}" FontAttributes="Bold" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Spacing="{StaticResource SpaceSmall}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:BagItem">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
+                                <Label Text="{Binding TrackingNumber}" FontAttributes="Bold" />
+                                <Label Text="{Binding RecipientName}" Style="{StaticResource Subtle}" />
+                                <Label Text="{Binding City}" Style="{StaticResource Subtle}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Button Text="Start a new bag" Command="{Binding NewBagCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

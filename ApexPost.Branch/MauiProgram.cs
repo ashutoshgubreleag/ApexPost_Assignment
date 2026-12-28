@@ -39,6 +39,7 @@ public static class MauiProgram
 		services.AddSingleton<IPermissionService, PermissionService>();
 
 		services.AddSingleton<ShipmentFinder>();
+		services.AddSingleton<BagPacker>();
 		services.AddSingleton<IntakeStore>();
 		services.AddSingleton<PhotoService>();
 		services.AddSingleton<LocationService>();
@@ -66,6 +67,11 @@ public static class MauiProgram
 		services.AddTransient<ScannerViewModel>();
 		services.AddTransient<IntakePage>();
 		services.AddTransient<IntakeViewModel>();
+		services.AddTransient<DispatchBagPage>();
+		// The one exception: it holds the bag, which must outlive its page. Emptied at sign-out.
+		services.AddSingleton<DispatchBagViewModel>();
+		services.AddTransient<BagSummaryPage>();
+		services.AddTransient<BagSummaryViewModel>();
 		services.AddTransient<SettingsPage>();
 		services.AddTransient<SettingsViewModel>();
 	}

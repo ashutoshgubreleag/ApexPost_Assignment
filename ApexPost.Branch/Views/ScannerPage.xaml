@@ -43,6 +43,7 @@
                     <Button Text="{Binding TorchText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleTorchCommand}" />
                     <Button Grid.Column="1" Text="Start camera" Command="{Binding StartCameraCommand}" IsVisible="{Binding CanStartCamera}" />
                 </Grid>
+                <Button Text="Done" Command="{Binding DoneCommand}" IsVisible="{Binding IsBagMode}" />
                 <Label Text="Or type the tracking number (APX- and 8 digits)" Style="{StaticResource FieldLabel}" />
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSmall}">
                     <Entry Text="{Binding ManualText}" Keyboard="Plain" ReturnType="Go" ReturnCommand="{Binding UseManualCommand}">
@@ -50,7 +51,7 @@
                             <behaviors:TrackingNumberBehavior IsValid="{Binding IsManualValid}" />
                         </Entry.Behaviors>
                     </Entry>
-                    <Button Grid.Column="1" Text="Find" Command="{Binding UseManualCommand}" />
+                    <Button Grid.Column="1" Text="Use" Command="{Binding UseManualCommand}" />
                 </Grid>
             </VerticalStackLayout>
         </ScrollView>

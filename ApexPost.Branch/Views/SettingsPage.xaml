@@ -44,6 +44,14 @@
                 </Border>
 
                 <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpaceSmall}">
+                        <Label Text="Dispatch bag limit" FontAttributes="Bold" />
+                        <Label Grid.Row="1" Text="{Binding BagLimitText}" />
+                        <Stepper Grid.Column="1" Grid.RowSpan="2" Minimum="1" Maximum="{Binding MaxBagLimit}" Increment="1" Value="{Binding BagLimit}" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceLarge}" RowSpacing="{StaticResource SpaceSmall}">
                         <Label Text="Signed in as" Style="{StaticResource Subtle}" />
                         <Label Grid.Column="1" Text="{Binding UserName}" />

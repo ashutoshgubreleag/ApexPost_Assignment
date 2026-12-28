@@ -7,6 +7,9 @@ public static class Routes
     public const string ShipmentEdit = "shipment-edit";
     public const string Label = "label";
     public const string Intake = "intake";
+    public const string DispatchBag = "dispatch-bag";
+    public const string BagSummary = "bag-summary";
+    public const string Bag = "bag";
     public const string Scanner = "scanner";
 
     public const string TrackingNumber = "trackingNumber";
@@ -19,4 +22,5 @@ public static class Routes
     public const string Scanned = "scanned";
     public const string FindPurpose = "find";
     public const string IntakePurpose = "intake";
+    public const string BagPurpose = "bag";
 }

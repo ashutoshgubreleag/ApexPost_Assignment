@@ -5,8 +5,8 @@
              x:Class="ApexPost.Branch.Controls.StatusBadge">
     <Border x:Name="Pill" StrokeThickness="0" Padding="10,3" HorizontalOptions="Start" VerticalOptions="Center">
         <Border.StrokeShape>
-            <RoundRectangle CornerRadius="12" />
+            <RoundRectangle CornerRadius="{StaticResource PillRadius}" />
         </Border.StrokeShape>
-        <Label x:Name="Caption" FontSize="12" FontAttributes="Bold" TextColor="White" />
+        <Label x:Name="Caption" FontSize="{StaticResource CaptionFontSize}" FontAttributes="Bold" TextColor="White" />
     </Border>
 </ContentView>

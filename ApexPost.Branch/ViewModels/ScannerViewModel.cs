@@ -1,0 +1,113 @@
+using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace ApexPost.Branch.ViewModels;
+
+public enum ScanFlash { None, Accepted, Rejected }
+
+/// <summary>One scanner page for every purpose. It reads a tracking number and returns it to the page that opened it.</summary>
+public sealed partial class ScannerViewModel(IPermissionService permissions) : ViewModelBase, IQueryAttributable
+{
+    private string _purpose = Routes.FindPurpose;
+    private string _lastRejected = string.Empty;
+    private bool _finished;
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue(Routes.Purpose, out var purpose)) _purpose = (string)purpose;
+    }
+
+    /// <summary>The camera preview runs only while this is true.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ToggleTorchCommand))]
+    public partial bool IsCameraOn { get; private set; }
+
+    /// <summary>True when the camera could work but is off, for example after a refused permission.</summary>
+    [ObservableProperty]
+    public partial bool CanStartCamera { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TorchText))]
+    public partial bool IsTorchOn { get; private set; }
+
+    public string TorchText => IsTorchOn ? "Torch off" : "Torch on";
+
+    public bool HasCameraScanning => DeviceInfo.Current.Platform == DevicePlatform.Android;
+
+    [ObservableProperty]
+    public partial string StatusText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial ScanFlash Flash { get; private set; }
+
+    [ObservableProperty]
+    public partial string ManualText { get; set; } = TrackingNumbers.Prefix;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(UseManualCommand))]
+    public partial bool IsManualValid { get; set; }
+
+    [RelayCommand]
+    private async Task StartCameraAsync()
+    {
+        if (_finished) return;
+        if (!HasCameraScanning)
+        {
+            StatusText = "Camera scanning is not available on this device. Type the tracking number below.";
+            return;
+        }
+
+        IsCameraOn = await permissions.EnsureAsync(AppPermission.Camera);
+        CanStartCamera = !IsCameraOn;
+        StatusText = IsCameraOn ? "Point the camera at a label." : "The camera is off. Type the tracking number below.";
+    }
+
+    [RelayCommand]
+    private void StopCamera() => IsCameraOn = IsTorchOn = false;
+
+    [RelayCommand(CanExecute = nameof(IsCameraOn))]
+    private void ToggleTorch() => IsTorchOn = !IsTorchOn;
+
+    [RelayCommand]
+    private async Task DetectedAsync(string? value)
+    {
+        if (_finished || string.IsNullOrWhiteSpace(value)) return;
+        var text = value.Trim();
+
+        if (TrackingNumbers.IsValid(text))
+        {
+            await AcceptAsync(text);
+            return;
+        }
+
+        // Any other code is shown as read, and scanning goes on. The camera reports it many times: react once.
+        if (text == _lastRejected) return;
+        _lastRejected = text;
+        StatusText = $"Read: {text}\nNot an ApexPost tracking number.";
+        Vibrate();
+        Flash = ScanFlash.Rejected;
+        await Task.Delay(800);
+        if (!_finished) Flash = ScanFlash.None;
+    }
+
+    [RelayCommand(CanExecute = nameof(IsManualValid))]
+    private Task UseManualAsync() => _finished ? Task.CompletedTask : AcceptAsync(ManualText);
+
+    private async Task AcceptAsync(string trackingNumber)
+    {
+        _finished = true;
+        StatusText = $"Read: {trackingNumber}";
+        Flash = ScanFlash.Accepted;
+        Vibrate();
+        await Task.Delay(500); // Long enough to see what was read.
+        StopCamera();
+        await Nav.GoToAsync("..", (Routes.Scanned, trackingNumber), (Routes.Purpose, _purpose));
+    }
+
+    private static void Vibrate()
+    {
+        if (DeviceInfo.Current.Platform == DevicePlatform.Android && Vibration.Default.IsSupported)
+            Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(120));
+    }
+}

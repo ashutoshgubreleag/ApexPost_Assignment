@@ -4,23 +4,27 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed partial class SettingsViewModel : ViewModelBase
+public sealed partial class SettingsViewModel : ScanHostViewModel
 {
     private readonly IShipmentDataService _data;
     private readonly IPlatformInfo _platform;
 
-    public SettingsViewModel(IShipmentDataService data, IPlatformInfo platform)
+    public SettingsViewModel(IShipmentDataService data, IPlatformInfo platform, ShipmentFinder finder) : base(finder)
     {
         _data = data;
         _platform = platform;
-        IsDark = ThemeService.IsDark;
+        Theme = ThemeService.Mode;
     }
 
-    /// <summary>Two-way bound to the Switch: setting it swaps the theme dictionary at once.</summary>
     [ObservableProperty]
-    public partial bool IsDark { get; set; }
+    public partial ThemeMode Theme { get; private set; }
 
-    partial void OnIsDarkChanged(bool value) => ThemeService.Apply(value);
+    [RelayCommand]
+    private void ChooseTheme(ThemeMode mode)
+    {
+        ThemeService.Apply(mode);
+        Theme = mode;
+    }
 
     public string UserName => _data.CurrentUser?.UserName ?? string.Empty;
     public string Role => _data.CurrentUser?.Role ?? string.Empty;

@@ -3,35 +3,63 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:svc="clr-namespace:ApexPost.Branch.Services"
              x:Class="ApexPost.Branch.Views.SettingsPage"
              x:DataType="vm:SettingsViewModel"
              Title="Settings">
     <Grid RowDefinitions="*,Auto">
-        <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="14">
-            <Border Style="{StaticResource Card}">
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
-                    <Label Text="Dark theme" FontAttributes="Bold" VerticalOptions="Center" />
-                    <Switch Grid.Column="1" IsToggled="{Binding IsDark}" VerticalOptions="Center" />
-                    <Label Grid.Row="1" Grid.ColumnSpan="2" Text="Switches colours instantly: every colour is a DynamicResource." Style="{StaticResource Subtle}" />
-                </Grid>
-            </Border>
+        <ScrollView>
+            <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceMedium}">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
+                        <Label Text="Theme" FontAttributes="Bold" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource SpaceSmall}">
+                            <Button Text="System" Style="{StaticResource SecondaryButton}" Command="{Binding ChooseThemeCommand}" CommandParameter="{x:Static svc:ThemeMode.System}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding Theme}" Value="{x:Static svc:ThemeMode.System}">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Grid.Column="1" Text="Light" Style="{StaticResource SecondaryButton}" Command="{Binding ChooseThemeCommand}" CommandParameter="{x:Static svc:ThemeMode.Light}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding Theme}" Value="{x:Static svc:ThemeMode.Light}">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Grid.Column="2" Text="Dark" Style="{StaticResource SecondaryButton}" Command="{Binding ChooseThemeCommand}" CommandParameter="{x:Static svc:ThemeMode.Dark}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding Theme}" Value="{x:Static svc:ThemeMode.Dark}">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                        <Setter Property="TextColor" Value="White" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                        <Label Text="System follows the device. Your choice is remembered." Style="{StaticResource Subtle}" />
+                    </VerticalStackLayout>
+                </Border>
 
-            <Border Style="{StaticResource Card}">
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
-                    <Label Text="Signed in as" Style="{StaticResource Subtle}" />
-                    <Label Grid.Column="1" Text="{Binding UserName}" />
-                    <Label Grid.Row="1" Text="Role" Style="{StaticResource Subtle}" />
-                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Role}" />
-                    <Label Grid.Row="2" Text="Platform" Style="{StaticResource Subtle}" />
-                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding Platform}" />
-                    <Label Grid.Row="3" Text="API address" Style="{StaticResource Subtle}" />
-                    <Label Grid.Row="3" Grid.Column="1" Text="{Binding ApiAddress}" />
-                </Grid>
-            </Border>
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceLarge}" RowSpacing="{StaticResource SpaceSmall}">
+                        <Label Text="Signed in as" Style="{StaticResource Subtle}" />
+                        <Label Grid.Column="1" Text="{Binding UserName}" />
+                        <Label Grid.Row="1" Text="Role" Style="{StaticResource Subtle}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Role}" />
+                        <Label Grid.Row="2" Text="Platform" Style="{StaticResource Subtle}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Platform}" />
+                        <Label Grid.Row="3" Text="API address" Style="{StaticResource Subtle}" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding ApiAddress}" />
+                    </Grid>
+                </Border>
 
-            <Button Text="Sign out" Style="{StaticResource DangerButton}" Command="{Binding SignOutCommand}" />
-            <Button Text="Debug: expire my session" Style="{StaticResource SecondaryButton}" Command="{Binding ExpireSessionCommand}" IsVisible="{Binding ShowDebugTools}" />
-        </VerticalStackLayout>
+                <Button Text="Sign out" Style="{StaticResource DangerButton}" Command="{Binding SignOutCommand}" />
+                <Button Text="Debug: expire my session" Style="{StaticResource SecondaryButton}" Command="{Binding ExpireSessionCommand}" IsVisible="{Binding ShowDebugTools}" />
+            </VerticalStackLayout>
+        </ScrollView>
         <controls:FloatingBottomBar Grid.Row="1" ActiveRoute="settings" />
     </Grid>
 </ContentPage>

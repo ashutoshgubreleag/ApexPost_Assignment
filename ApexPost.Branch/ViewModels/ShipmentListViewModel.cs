@@ -8,14 +8,14 @@ using CommunityToolkit.Mvvm.Messaging;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed partial class ShipmentListViewModel : ViewModelBase
+public sealed partial class ShipmentListViewModel : ScanHostViewModel
 {
     private readonly IShipmentDataService _data;
     private ShipmentStatus? _statusFilter;
     private int _page = 1;
     private int _totalPages = 1;
 
-    public ShipmentListViewModel(IShipmentDataService data)
+    public ShipmentListViewModel(IShipmentDataService data, ShipmentFinder finder) : base(finder)
     {
         _data = data;
 

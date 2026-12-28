@@ -6,11 +6,11 @@ using CommunityToolkit.Mvvm.Messaging;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed partial class DashboardViewModel : ViewModelBase
+public sealed partial class DashboardViewModel : ScanHostViewModel
 {
     private readonly IShipmentDataService _data;
 
-    public DashboardViewModel(IShipmentDataService data)
+    public DashboardViewModel(IShipmentDataService data, ShipmentFinder finder) : base(finder)
     {
         _data = data;
         Today = InTransit = Delivered = Failed = "–";

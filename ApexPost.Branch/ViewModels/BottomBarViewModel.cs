@@ -16,4 +16,7 @@ public sealed partial class BottomBarViewModel : ObservableObject
         if (route is null || route == ActiveRoute) return;
         await Nav.GoToAsync("//" + route);
     }
+
+    [RelayCommand]
+    private Task ScanAsync() => Nav.GoToAsync(Routes.Scanner, (Routes.Purpose, Routes.FindPurpose));
 }

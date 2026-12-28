@@ -11,6 +11,9 @@ public partial class AppShell : Shell
     {
         Routing.RegisterRoute(Routes.ShipmentDetails, typeof(ShipmentDetailsPage));
         Routing.RegisterRoute(Routes.ShipmentEdit, typeof(ShipmentEditPage));
+        Routing.RegisterRoute(Routes.Label, typeof(LabelPage));
+        Routing.RegisterRoute(Routes.Scanner, typeof(ScannerPage));
+        Routing.RegisterRoute(Routes.Intake, typeof(IntakePage));
     }
 
     public AppShell(ShellViewModel viewModel)

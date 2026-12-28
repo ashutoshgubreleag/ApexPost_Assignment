@@ -16,6 +16,8 @@ public static class Nav
         return Shell.Current.GoToAsync(route, query);
     }
 
+    public static Task AlertAsync(string title, string message) => Shell.Current.DisplayAlertAsync(title, message, "OK");
+
     public static Task PopToRootAsync() => Shell.Current.Navigation.PopToRootAsync();
 
     public static Task<bool> ConfirmAsync(string title, string message, string accept, string cancel) =>

@@ -11,12 +11,15 @@ namespace ApexPost.Branch.ViewModels;
 public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttributable
 {
     private readonly IShipmentDataService _data;
+    private readonly IntakeStore _intakes;
     private string _trackingNumber = string.Empty;
     private bool _scansLoaded;
 
-    public ShipmentDetailsViewModel(IShipmentDataService data)
+    public ShipmentDetailsViewModel(IShipmentDataService data, IntakeStore intakes)
     {
         _data = data;
+        _intakes = intakes;
+        WeakReferenceMessenger.Default.Register<ShipmentDetailsViewModel, IntakeSavedMessage>(this, static (viewModel, _) => viewModel.LoadIntake());
         IsOverview = true;
         WeakReferenceMessenger.Default.Register<ShipmentDetailsViewModel, ShipmentsChangedMessage>(this, static (viewModel, _) => viewModel.Reload());
     }
@@ -33,9 +36,24 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttr
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasShipment))]
     [NotifyCanExecuteChangedFor(nameof(EditCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ShowLabelCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ReceiveCommand))]
     public partial Shipment? Shipment { get; private set; }
 
     public bool HasShipment => Shipment is not null;
+
+    /// <summary>What this device recorded when the parcel was received, if it was.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasIntake))]
+    [NotifyPropertyChangedFor(nameof(IntakePhotoPath))]
+    [NotifyPropertyChangedFor(nameof(ReceiveText))]
+    public partial IntakeRecord? Intake { get; private set; }
+
+    public bool HasIntake => Intake is not null;
+    public string? IntakePhotoPath => Intake?.PhotoFile is { } file ? IntakeStore.PhotoPath(file) : null;
+    public string ReceiveText => HasIntake ? "Update intake" : "Receive parcel";
+
+    private void LoadIntake() => Intake = _intakes.Load(_trackingNumber);
 
     /// <summary>Content switching: the page shows OverviewView when true and ScanHistoryView when false.</summary>
     [ObservableProperty]
@@ -57,6 +75,7 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttr
     private Task RefreshAsync() => RunAsync(async () =>
     {
         Shipment = await _data.GetShipmentAsync(_trackingNumber);
+        LoadIntake();
         _scansLoaded = false;
         if (IsScans) await LoadScansAsync();
     });
@@ -74,6 +93,12 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttr
     [RelayCommand(CanExecute = nameof(HasShipment))]
     private Task EditAsync() =>
         Nav.GoToAsync(Routes.ShipmentEdit, (Routes.TrackingNumber, _trackingNumber), (Routes.Mode, Routes.EditMode));
+
+    [RelayCommand(CanExecute = nameof(HasShipment))]
+    private Task ShowLabelAsync() => Nav.GoToAsync(Routes.Label, (Routes.TrackingNumber, _trackingNumber));
+
+    [RelayCommand(CanExecute = nameof(HasShipment))]
+    private Task ReceiveAsync() => Nav.GoToAsync(Routes.Intake, (Routes.TrackingNumber, _trackingNumber));
 
     private async Task LoadScansAsync()
     {

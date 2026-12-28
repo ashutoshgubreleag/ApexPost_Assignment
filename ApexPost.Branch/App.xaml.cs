@@ -43,8 +43,12 @@ public partial class App : Application
     }
 
     // The app starts on the sign-in page. After a successful sign-in the window root becomes AppShell.
-    protected override Window CreateWindow(IActivationState? activationState) =>
-        new(SignInRoot(null)) { Title = AppConstants.AppName, Width = 1100, Height = 780 };
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        // Here rather than in the constructor: the device's theme is known once the platform is up.
+        ThemeService.Start(this);
+        return new Window(SignInRoot(null)) { Title = AppConstants.AppName, Width = 1100, Height = 780 };
+    }
 
     public void ShowMain() => SetRoot(_services.GetRequiredService<AppShell>());
 

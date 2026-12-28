@@ -10,23 +10,24 @@
     <Shell.BackButtonBehavior>
         <BackButtonBehavior IconOverride="back.png" />
     </Shell.BackButtonBehavior>
-    <Grid Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-            <VerticalStackLayout Spacing="4" IsVisible="{Binding HasShipment}">
+    <Grid Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="{StaticResource SpaceMedium}">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceSmall}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceTiny}" IsVisible="{Binding HasShipment}">
                 <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource Heading}" />
                 <controls:StatusBadge Status="{Binding Shipment.Status}" />
             </VerticalStackLayout>
-            <Button Grid.Column="1" Text="Edit" VerticalOptions="Start" Command="{Binding EditCommand}" />
+            <Button Grid.Column="1" Text="Label" Style="{StaticResource SecondaryButton}" VerticalOptions="Start" Command="{Binding ShowLabelCommand}" />
+            <Button Grid.Column="2" Text="Edit" VerticalOptions="Start" Command="{Binding EditCommand}" />
         </Grid>
 
-        <VerticalStackLayout Grid.Row="1" Spacing="6">
+        <VerticalStackLayout Grid.Row="1" Spacing="{StaticResource SpaceSmall}">
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
             <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
             <Button Text="Retry" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" Command="{Binding RefreshCommand}" IsVisible="{Binding CanRetry}" />
         </VerticalStackLayout>
 
         <!-- Content switching: these two buttons swap which ContentView the host shows. The highlighted one follows IsOverview. -->
-        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="8">
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpaceSmall}">
             <Button Text="Overview" Style="{StaticResource SecondaryButton}" Command="{Binding ShowOverviewCommand}">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsOverview}" Value="True">

@@ -1,4 +1,4 @@
-namespace ApexPost.Branch.Resources.Themes;
+namespace ApexPost.Branch.Resources.Styles;
 
 public partial class DarkTheme : ResourceDictionary
 {

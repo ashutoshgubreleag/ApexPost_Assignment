@@ -3,6 +3,7 @@ using ApexPost.Branch.ViewModels;
 using ApexPost.Branch.Views;
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
+using ZXing.Net.Maui.Controls;
 
 namespace ApexPost.Branch;
 
@@ -15,6 +16,7 @@ public static class MauiProgram
 		builder
 			.UseMauiApp<App>()
 			.UseMauiCommunityToolkit()
+			.UseBarcodeReader()
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -34,6 +36,13 @@ public static class MauiProgram
 	{
 		services.AddSingleton<IPlatformInfo, PlatformInfo>();
 
+		services.AddSingleton<IPermissionService, PermissionService>();
+
+		services.AddSingleton<ShipmentFinder>();
+		services.AddSingleton<IntakeStore>();
+		services.AddSingleton<PhotoService>();
+		services.AddSingleton<LocationService>();
+
 		// The one line that picks the back end. Swap for AddSingleton<IShipmentDataService, InMemoryShipmentDataService>()
 		// to run on sample data: no page or ViewModel changes.
 		services.AddSingleton<IShipmentDataService>(provider => new ApiShipmentDataService(provider.GetRequiredService<IPlatformInfo>().ApiBaseAddress));
@@ -51,6 +60,12 @@ public static class MauiProgram
 		services.AddTransient<ShipmentDetailsViewModel>();
 		services.AddTransient<ShipmentEditPage>();
 		services.AddTransient<ShipmentEditViewModel>();
+		services.AddTransient<LabelPage>();
+		services.AddTransient<LabelViewModel>();
+		services.AddTransient<ScannerPage>();
+		services.AddTransient<ScannerViewModel>();
+		services.AddTransient<IntakePage>();
+		services.AddTransient<IntakeViewModel>();
 		services.AddTransient<SettingsPage>();
 		services.AddTransient<SettingsViewModel>();
 	}

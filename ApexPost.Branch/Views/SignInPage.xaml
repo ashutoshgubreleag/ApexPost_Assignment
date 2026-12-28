@@ -8,8 +8,8 @@
              Title="Sign in">
     <!-- Grid centres the form; the form itself is a short vertical stack. -->
     <Grid Padding="{StaticResource PagePadding}" VerticalOptions="Center">
-        <VerticalStackLayout Style="{StaticResource ContentColumn}" Spacing="10">
-            <Label Text="ApexPost" FontSize="36" FontAttributes="Bold" TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
+        <VerticalStackLayout Style="{StaticResource ContentColumn}" Spacing="{StaticResource SpaceSmall}">
+            <Label Text="ApexPost" FontSize="{StaticResource TitleFontSize}" FontAttributes="Bold" TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
             <Label Text="{x:Static svc:AppConstants.AppName}" Style="{StaticResource Subtle}" HorizontalOptions="Center" Margin="0,0,0,18" />
 
             <Label Text="Email" Style="{StaticResource FieldLabel}" />

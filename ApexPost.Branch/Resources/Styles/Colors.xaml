@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
-<!-- Brand and status colours: the same in both themes. Theme colours (backgrounds, text) live in Resources/Themes. -->
+<!-- Brand and status colours: the same in both themes. Theme colours (backgrounds, text) live in LightTheme and DarkTheme. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
     <Color x:Key="Primary">#0B5FFF</Color>

@@ -12,6 +12,8 @@ public sealed class Shipment
     public ShipmentStatus Status { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
 
+    public DateTime CreatedLocal => CreatedAtUtc.LocalDateTime;
+
     public Shipment Clone() => (Shipment)MemberwiseClone();
 }
 

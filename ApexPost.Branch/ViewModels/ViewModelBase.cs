@@ -1,49 +1,30 @@
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>Shared state for every screen: IsBusy while an API call runs, and a message the user can read when it fails.</summary>
-public abstract class ViewModelBase : ObservableObject
+public abstract partial class ViewModelBase : ObservableObject
 {
-    private bool _isBusy;
-    private string _errorMessage = string.Empty;
-    private bool _canRetry;
+    [ObservableProperty]
+    public partial bool IsBusy { get; private set; }
 
-    public bool IsBusy
-    {
-        get => _isBusy;
-        private set
-        {
-            if (SetProperty(ref _isBusy, value))
-            {
-                OnBusyChanged();
-            }
-        }
-    }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasError))]
+    public partial string ErrorMessage { get; protected set; } = string.Empty;
 
-    public string ErrorMessage
-    {
-        get => _errorMessage;
-        protected set
-        {
-            if (SetProperty(ref _errorMessage, value ?? string.Empty))
-            {
-                OnPropertyChanged(nameof(HasError));
-            }
-        }
-    }
+    /// <summary>True after a "can't reach the server" failure: the screen then offers a Retry button.</summary>
+    [ObservableProperty]
+    public partial bool CanRetry { get; private set; }
 
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
 
-    /// <summary>True after a "can't reach the server" failure: the screen then offers a Retry button.</summary>
-    public bool CanRetry
-    {
-        get => _canRetry;
-        private set => SetProperty(ref _canRetry, value);
-    }
+    partial void OnIsBusyChanged(bool value) => OnBusyChanged();
 
-    /// <summary>Runs one API operation with IsBusy set. ApiProblems become a readable ErrorMessage; nothing is thrown at the UI.</summary>
+    /// <summary>
+    /// Runs one API operation with IsBusy set. Failures become a readable ErrorMessage and nothing is thrown at the UI:
+    /// an exception that escaped a command would end the app.
+    /// </summary>
     protected async Task RunAsync(Func<Task> work)
     {
         IsBusy = true;
@@ -59,22 +40,23 @@ public abstract class ViewModelBase : ObservableObject
             CanRetry = problem.IsNetwork;
             OnProblem(problem);
         }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Debug.WriteLine(exception);
+            ErrorMessage = "Something unexpected went wrong. Please try again.";
+        }
         finally
         {
             IsBusy = false;
         }
     }
 
-    /// <summary>Builds an AsyncRelayCommand that runs through <see cref="RunAsync"/>; unexpected exceptions get a generic message instead of a crash.</summary>
-    protected AsyncRelayCommand Command(Func<Task> work, Func<bool>? canExecute = null) =>
-        new(() => RunAsync(work), canExecute, _ => ErrorMessage = "Something unexpected went wrong. Please try again.");
-
     /// <summary>Screens override this to react to a specific failure (field errors, wrong password).</summary>
     protected virtual void OnProblem(ApiProblem problem)
     {
     }
 
-    /// <summary>Screens override this to RaiseCanExecuteChanged on commands that depend on IsBusy.</summary>
+    /// <summary>Screens override this to re-check commands that depend on IsBusy.</summary>
     protected virtual void OnBusyChanged()
     {
     }

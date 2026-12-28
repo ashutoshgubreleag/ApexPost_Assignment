@@ -1,71 +1,85 @@
 using System.Collections.ObjectModel;
+using ApexPost.Branch.Messages;
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
-using ApexPost.Branch.Views;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class ShipmentDetailsViewModel : ViewModelBase
+public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttributable
 {
     private readonly IShipmentDataService _data;
-    private Shipment _shipment;
-    private bool _isOverview = true;
-    private string _scansMessage = string.Empty;
+    private string _trackingNumber = string.Empty;
     private bool _scansLoaded;
 
-    // The selected shipment arrives through the constructor (no Shell query parameters).
-    public ShipmentDetailsViewModel(IShipmentDataService data, Shipment shipment)
+    public ShipmentDetailsViewModel(IShipmentDataService data)
     {
         _data = data;
-        _shipment = shipment;
-        RefreshCommand = Command(RefreshAsync);
-        ShowOverviewCommand = new RelayCommand(() => IsOverview = true);
-        ShowScansCommand = new AsyncRelayCommand(ShowScansAsync);
-        EditCommand = new AsyncRelayCommand(() => Nav.PushAsync(new ShipmentEditPage(new ShipmentEditViewModel(_data, Shipment, pushed: true))));
-        DataEvents.ShipmentsChanged += () => RefreshCommand.Execute(null);
-        RefreshCommand.Execute(null);
+        IsOverview = true;
+        WeakReferenceMessenger.Default.Register<ShipmentDetailsViewModel, ShipmentsChangedMessage>(this, static (viewModel, _) => viewModel.Reload());
     }
 
-    public Shipment Shipment { get => _shipment; private set => SetProperty(ref _shipment, value); }
+    // The route carries only the tracking number; the shipment itself is read from the API.
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (!query.TryGetValue(Routes.TrackingNumber, out var value)) return;
+        _trackingNumber = Uri.UnescapeDataString((string)value);
+        Reload();
+    }
+
+    /// <summary>Null until the first load succeeds: the page shows nothing about a shipment it has not read.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasShipment))]
+    [NotifyCanExecuteChangedFor(nameof(EditCommand))]
+    public partial Shipment? Shipment { get; private set; }
+
+    public bool HasShipment => Shipment is not null;
 
     /// <summary>Content switching: the page shows OverviewView when true and ScanHistoryView when false.</summary>
-    public bool IsOverview
-    {
-        get => _isOverview;
-        private set
-        {
-            if (SetProperty(ref _isOverview, value)) OnPropertyChanged(nameof(IsScans));
-        }
-    }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsScans))]
+    public partial bool IsOverview { get; private set; }
 
     public bool IsScans => !IsOverview;
     public ObservableCollection<Scan> Scans { get; } = [];
-    public string ScansMessage { get => _scansMessage; private set => SetProperty(ref _scansMessage, value); }
 
-    public AsyncRelayCommand RefreshCommand { get; }
-    public RelayCommand ShowOverviewCommand { get; }
-    public AsyncRelayCommand ShowScansCommand { get; }
-    public AsyncRelayCommand EditCommand { get; }
+    [ObservableProperty]
+    public partial string ScansMessage { get; private set; } = string.Empty;
 
-    private async Task RefreshAsync()
+    private void Reload()
     {
-        Shipment = await _data.GetShipmentAsync(Shipment.TrackingNumber);
-        _scansLoaded = false;
-        if (IsScans) await LoadScansAsync();
+        if (RefreshCommand.CanExecute(null)) RefreshCommand.Execute(null);
     }
 
+    [RelayCommand]
+    private Task RefreshAsync() => RunAsync(async () =>
+    {
+        Shipment = await _data.GetShipmentAsync(_trackingNumber);
+        _scansLoaded = false;
+        if (IsScans) await LoadScansAsync();
+    });
+
+    [RelayCommand]
+    private void ShowOverview() => IsOverview = true;
+
+    [RelayCommand]
     private async Task ShowScansAsync()
     {
         IsOverview = false;
         if (!_scansLoaded) await LoadScansAsync();
     }
 
+    [RelayCommand(CanExecute = nameof(HasShipment))]
+    private Task EditAsync() =>
+        Nav.GoToAsync(Routes.ShipmentEdit, (Routes.TrackingNumber, _trackingNumber), (Routes.Mode, Routes.EditMode));
+
     private async Task LoadScansAsync()
     {
         try
         {
-            var scans = await _data.GetScansAsync(Shipment.TrackingNumber);
+            var scans = await _data.GetScansAsync(_trackingNumber);
             Scans.Clear();
             foreach (var scan in scans) Scans.Add(scan);
             ScansMessage = string.Empty;

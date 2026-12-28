@@ -2,7 +2,9 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
+             x:DataType="vm:ShipmentDetailsViewModel"
              Title="Shipment">
     <!-- Shell.FlyoutIcon would otherwise be drawn on pushed pages too, so name the back arrow here. -->
     <Shell.BackButtonBehavior>
@@ -10,14 +12,18 @@
     </Shell.BackButtonBehavior>
     <Grid Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-            <VerticalStackLayout Spacing="4">
+            <VerticalStackLayout Spacing="4" IsVisible="{Binding HasShipment}">
                 <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource Heading}" />
                 <controls:StatusBadge Status="{Binding Shipment.Status}" />
             </VerticalStackLayout>
             <Button Grid.Column="1" Text="Edit" VerticalOptions="Start" Command="{Binding EditCommand}" />
         </Grid>
 
-        <Label Grid.Row="1" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
+        <VerticalStackLayout Grid.Row="1" Spacing="6">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
+            <Button Text="Retry" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" Command="{Binding RefreshCommand}" IsVisible="{Binding CanRetry}" />
+        </VerticalStackLayout>
 
         <!-- Content switching: these two buttons swap which ContentView the host shows. The highlighted one follows IsOverview. -->
         <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="8">
@@ -41,7 +47,9 @@
 
         <!-- Content host: one cell, two ContentViews. Only the active one is visible. -->
         <Grid Grid.Row="3">
-            <controls:OverviewView IsVisible="{Binding IsOverview}" />
+            <Grid IsVisible="{Binding HasShipment}">
+                <controls:OverviewView IsVisible="{Binding IsOverview}" />
+            </Grid>
             <controls:ScanHistoryView IsVisible="{Binding IsScans}" Scans="{Binding Scans}" Message="{Binding ScansMessage}" />
         </Grid>
     </Grid>

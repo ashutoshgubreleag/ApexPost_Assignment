@@ -447,7 +447,7 @@ dotnet build .\ApexPost.Branch -f net10.0-android -t:Run
 ```
 
 Sign in with `admin@apexpost.local` and the demo password from section 3 above. In Debug builds a "Dev: sign in as Courier" button uses `/dev/token`
-(needed to see Courier-only behaviour and the 403 responses). Switching to sample data without the API: change the one line in `App.CreateDataService` to `new InMemoryShipmentDataService()`.
+(needed to see Courier-only behaviour and the 403 responses). Switching to sample data without the API: change the `IShipmentDataService` registration in `MauiProgram.RegisterServices` to `AddSingleton<IShipmentDataService, InMemoryShipmentDataService>()`.
 
 ### AI usage (Weeks 7 and 8)
 

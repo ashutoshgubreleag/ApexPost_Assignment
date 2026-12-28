@@ -1,45 +1,67 @@
 using ApexPost.Branch.Services;
 using ApexPost.Branch.ViewModels;
 using ApexPost.Branch.Views;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace ApexPost.Branch;
 
 public partial class App : Application
 {
-    /// <summary>
-    /// The one line that picks the back end. It is created ONCE here and handed to every ViewModel.
-    /// Swap between <c>new InMemoryShipmentDataService()</c> (Week 7) and the live API: no page or ViewModel changes.
-    /// </summary>
-    private static IShipmentDataService CreateDataService(IPlatformInfo platform) => new ApiShipmentDataService(platform.ApiBaseAddress);
+    private readonly IServiceProvider _services;
+    private readonly IShipmentDataService _data;
 
-    public App()
+    public App(IServiceProvider services, IShipmentDataService data)
     {
         InitializeComponent();
-        Platform = new PlatformInfo();
-        Data = CreateDataService(Platform);
-        Data.SessionExpired += () => MainThread.BeginInvokeOnMainThread(() => ShowSignIn("Session expired. Please sign in again."));
+        _services = services;
+        _data = data;
+        _data.SessionExpired += () => MainThread.BeginInvokeOnMainThread(EndExpiredSession);
     }
 
-    public IShipmentDataService Data { get; }
-    public IPlatformInfo Platform { get; }
-
     public static App Instance => (App)Current!;
+
+    private void EndExpiredSession()
+    {
+        // Parallel calls can each report the same 401 (the dashboard makes four): only the first one swaps the root.
+        if (_data.CurrentUser is null) return;
+
+        // Shell may still be switching to a page it has just built, whose first load got the 401. Replacing the root
+        // at that moment crashes Android ("No view found for ... ShellItemRenderer"), so wait for the page to load.
+        if (Shell.Current?.CurrentPage is { IsLoaded: false } page)
+        {
+            void OnLoaded(object? sender, EventArgs e)
+            {
+                page.Loaded -= OnLoaded;
+                page.Dispatcher.Dispatch(EndExpiredSession);
+            }
+
+            page.Loaded += OnLoaded;
+            return;
+        }
+
+        ShowSignIn("Session expired. Please sign in again.");
+    }
 
     // The app starts on the sign-in page. After a successful sign-in the window root becomes AppShell.
     protected override Window CreateWindow(IActivationState? activationState) =>
         new(SignInRoot(null)) { Title = AppConstants.AppName, Width = 1100, Height = 780 };
 
-    public void ShowMain() => SetRoot(new AppShell(Data));
+    public void ShowMain() => SetRoot(_services.GetRequiredService<AppShell>());
 
     /// <summary>Sign out, or any 401 from the API, ends up here: the Shell is discarded and sign-in is the root again.</summary>
     public void ShowSignIn(string? message = null)
     {
-        Data.SignOut();
-        DataEvents.Reset();
+        _data.SignOut();
+        WeakReferenceMessenger.Default.Reset();
         SetRoot(SignInRoot(message));
     }
 
-    private Page SignInRoot(string? message) => new NavigationPage(new SignInPage(new SignInViewModel(Data, message)));
+    private Page SignInRoot(string? message)
+    {
+        var page = _services.GetRequiredService<SignInPage>();
+        if (message is not null) ((SignInViewModel)page.BindingContext).ShowMessage(message);
+        return new NavigationPage(page);
+    }
 
     private void SetRoot(Page page)
     {

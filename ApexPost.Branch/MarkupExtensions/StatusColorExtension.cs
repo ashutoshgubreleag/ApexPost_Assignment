@@ -7,6 +7,7 @@ namespace ApexPost.Branch.MarkupExtensions;
 /// Used by the filter chips so the chip colours can never drift from the badge colours.
 /// </summary>
 [ContentProperty(nameof(Status))]
+[AcceptEmptyServiceProvider]
 public sealed class StatusColorExtension : IMarkupExtension<Color>
 {
     public ShipmentStatus Status { get; set; }

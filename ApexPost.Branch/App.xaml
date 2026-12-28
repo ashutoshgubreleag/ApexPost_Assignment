@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
              xmlns:themes="clr-namespace:ApexPost.Branch.Resources.Themes"
              x:Class="ApexPost.Branch.App">
@@ -15,8 +16,8 @@
 
             <conv:StatusToColorConverter x:Key="StatusToColor" />
             <conv:StatusToTextConverter x:Key="StatusToText" />
-            <conv:IsNotEmptyConverter x:Key="IsNotEmpty" />
-            <conv:InvertedBoolConverter x:Key="InvertedBool" />
+            <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="IsNotEmpty" />
+            <toolkit:InvertedBoolConverter x:Key="InvertedBool" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

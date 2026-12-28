@@ -1,36 +1,37 @@
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class SettingsViewModel : ViewModelBase
+public sealed partial class SettingsViewModel : ViewModelBase
 {
     private readonly IShipmentDataService _data;
-    private bool _isDark = ThemeService.IsDark;
+    private readonly IPlatformInfo _platform;
 
-    public SettingsViewModel(IShipmentDataService data)
+    public SettingsViewModel(IShipmentDataService data, IPlatformInfo platform)
     {
         _data = data;
-        SignOutCommand = new RelayCommand(() => App.Instance.ShowSignIn());
+        _platform = platform;
+        IsDark = ThemeService.IsDark;
     }
 
     /// <summary>Two-way bound to the Switch: setting it swaps the theme dictionary at once.</summary>
-    public bool IsDark
-    {
-        get => _isDark;
-        set
-        {
-            if (SetProperty(ref _isDark, value)) ThemeService.Apply(value);
-        }
-    }
+    [ObservableProperty]
+    public partial bool IsDark { get; set; }
+
+    partial void OnIsDarkChanged(bool value) => ThemeService.Apply(value);
 
     public string UserName => _data.CurrentUser?.UserName ?? string.Empty;
     public string Role => _data.CurrentUser?.Role ?? string.Empty;
-    public string Platform => App.Instance.Platform.PlatformName;
-    public string ApiAddress => _data is InMemoryShipmentDataService ? "In-memory sample data (no network)" : App.Instance.Platform.ApiBaseAddress.ToString();
+    public string Platform => _platform.PlatformName;
+    public string ApiAddress => _data is InMemoryShipmentDataService ? "In-memory sample data (no network)" : _platform.ApiBaseAddress.ToString();
 
-    public RelayCommand SignOutCommand { get; }
-    public RelayCommand ExpireSessionCommand => new(() => (_data as ApiShipmentDataService)?.CorruptTokenForTesting());
+    [RelayCommand]
+    private void SignOut() => App.Instance.ShowSignIn();
+
+    [RelayCommand]
+    private void ExpireSession() => (_data as ApiShipmentDataService)?.CorruptTokenForTesting();
 
     /// <summary>Debug builds only: lets the session-expired path be demonstrated against the live API.</summary>
     public bool ShowDebugTools =>

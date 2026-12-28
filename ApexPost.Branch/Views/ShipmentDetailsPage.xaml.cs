@@ -4,7 +4,7 @@ namespace ApexPost.Branch.Views;
 
 public partial class ShipmentDetailsPage : ContentPage
 {
-    // The selected shipment reaches the page inside its ViewModel, through this constructor.
+    // Shell hands the route's query parameters to the BindingContext (IQueryAttributable).
     public ShipmentDetailsPage(ShipmentDetailsViewModel viewModel)
     {
         InitializeComponent();

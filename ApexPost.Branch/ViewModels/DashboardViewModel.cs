@@ -1,41 +1,59 @@
-using ApexPost.Branch.Mvvm;
+using ApexPost.Branch.Messages;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class DashboardViewModel : ViewModelBase
+public sealed partial class DashboardViewModel : ViewModelBase
 {
     private readonly IShipmentDataService _data;
-    private string _today = "–", _inTransit = "–", _delivered = "–", _failed = "–";
 
     public DashboardViewModel(IShipmentDataService data)
     {
         _data = data;
-        LoadCommand = Command(LoadAsync);
-        ShipmentsCommand = new AsyncRelayCommand(() => Nav.GoToAsync("//shipments"));
-        NewShipmentCommand = new AsyncRelayCommand(() => Nav.GoToAsync("//newshipment"));
-        SettingsCommand = new AsyncRelayCommand(() => Nav.GoToAsync("//settings"));
-        DataEvents.ShipmentsChanged += () => LoadCommand.Execute(null);
-        LoadCommand.Execute(null);
+        Today = InTransit = Delivered = Failed = "–";
+        WeakReferenceMessenger.Default.Register<DashboardViewModel, ShipmentsChangedMessage>(this, static (viewModel, _) => viewModel.Reload());
+        Reload();
     }
 
     public string Greeting => $"Hello, {_data.CurrentUser?.UserName}";
-    public string Today { get => _today; private set => SetProperty(ref _today, value); }
-    public string InTransit { get => _inTransit; private set => SetProperty(ref _inTransit, value); }
-    public string Delivered { get => _delivered; private set => SetProperty(ref _delivered, value); }
-    public string Failed { get => _failed; private set => SetProperty(ref _failed, value); }
 
-    public AsyncRelayCommand LoadCommand { get; }
-    public AsyncRelayCommand ShipmentsCommand { get; }
-    public AsyncRelayCommand NewShipmentCommand { get; }
-    public AsyncRelayCommand SettingsCommand { get; }
+    [ObservableProperty]
+    public partial string Today { get; private set; }
 
-    private async Task LoadAsync()
+    [ObservableProperty]
+    public partial string InTransit { get; private set; }
+
+    [ObservableProperty]
+    public partial string Delivered { get; private set; }
+
+    [ObservableProperty]
+    public partial string Failed { get; private set; }
+
+    // Execute does not ask CanExecute by itself: ask, so a load that is already running is not started twice.
+    private void Reload()
+    {
+        if (LoadCommand.CanExecute(null)) LoadCommand.Execute(null);
+    }
+
+    [RelayCommand]
+    private Task LoadAsync() => RunAsync(async () =>
     {
         var summary = await _data.GetSummaryAsync();
         Today = summary.Today.ToString();
         InTransit = summary.InTransit.ToString();
         Delivered = summary.Delivered.ToString();
         Failed = summary.Failed.ToString();
-    }
+    });
+
+    [RelayCommand]
+    private Task ShipmentsAsync() => Nav.GoToAsync("//shipments");
+
+    [RelayCommand]
+    private Task NewShipmentAsync() => Nav.GoToAsync("//newshipment");
+
+    [RelayCommand]
+    private Task SettingsAsync() => Nav.GoToAsync("//settings");
 }

@@ -2,29 +2,22 @@ namespace ApexPost.Branch.Services;
 
 /// <summary>
 /// Thin wrapper over Shell.Current so ViewModels can navigate without touching pages.
-/// Absolute routes ("//shipments") switch flyout sections; PushAsync/PopAsync move on the stack above the current section.
+/// Absolute routes ("//shipments") switch flyout sections; registered routes open above the current section.
 /// </summary>
 public static class Nav
 {
     public static Task GoToAsync(string route) => Shell.Current.GoToAsync(route);
 
-    public static Task PushAsync(Page page) => Shell.Current.Navigation.PushAsync(page);
-
-    public static Task PopAsync() => Shell.Current.Navigation.PopAsync();
+    /// <summary>Opens a registered route. The parameters are single-use: Shell does not apply them again on the way back.</summary>
+    public static Task GoToAsync(string route, params (string Name, object Value)[] parameters)
+    {
+        var query = new ShellNavigationQueryParameters();
+        foreach (var (name, value) in parameters) query.Add(name, value);
+        return Shell.Current.GoToAsync(route, query);
+    }
 
     public static Task PopToRootAsync() => Shell.Current.Navigation.PopToRootAsync();
 
     public static Task<bool> ConfirmAsync(string title, string message, string accept, string cancel) =>
         Shell.Current.DisplayAlertAsync(title, message, accept, cancel);
-}
-
-/// <summary>Raised after any create, edit or delete, so screens that show shipments reload from the API.</summary>
-public static class DataEvents
-{
-    public static event Action? ShipmentsChanged;
-
-    public static void RaiseShipmentsChanged() => ShipmentsChanged?.Invoke();
-
-    /// <summary>Drops every subscriber. Called when the user signs out and the old screens are discarded.</summary>
-    public static void Reset() => ShipmentsChanged = null;
 }

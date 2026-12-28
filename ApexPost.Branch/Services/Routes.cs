@@ -11,6 +11,7 @@ public static class Routes
     public const string BagSummary = "bag-summary";
     public const string Bag = "bag";
     public const string CsvImport = "csv-import";
+    public const string BranchFinder = "branch-finder";
     public const string Scanner = "scanner";
 
     public const string TrackingNumber = "trackingNumber";

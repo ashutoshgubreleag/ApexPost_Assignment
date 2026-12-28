@@ -43,6 +43,7 @@ public static class MauiProgram
 		services.AddSingleton<IntakeStore>();
 		services.AddSingleton<PhotoService>();
 		services.AddSingleton<LocationService>();
+		services.AddSingleton<BranchCatalog>();
 
 		// The one line that picks the back end. Swap for AddSingleton<IShipmentDataService, InMemoryShipmentDataService>()
 		// to run on sample data: no page or ViewModel changes.
@@ -74,6 +75,8 @@ public static class MauiProgram
 		services.AddTransient<BagSummaryViewModel>();
 		services.AddTransient<CsvImportPage>();
 		services.AddTransient<CsvImportViewModel>();
+		services.AddTransient<BranchFinderPage>();
+		services.AddTransient<BranchFinderViewModel>();
 		services.AddTransient<SettingsPage>();
 		services.AddTransient<SettingsViewModel>();
 	}

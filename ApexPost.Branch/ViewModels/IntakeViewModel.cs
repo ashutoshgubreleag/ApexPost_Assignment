@@ -144,7 +144,7 @@ public sealed partial class IntakeViewModel(
         LocationInfo = "Finding your position...";
         var (fix, message) = await locations.GetAsync(Accuracy);
         Fix = fix ?? Fix;
-        LocationInfo = message;
+        LocationInfo = fix is null ? $"{message} You can save without it." : message;
     }
 
     [RelayCommand]

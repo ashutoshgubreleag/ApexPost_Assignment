@@ -20,6 +20,7 @@
             <conv:CsvStateToColorConverter x:Key="CsvStateToColor" />
             <conv:PhotoPathToImageConverter x:Key="PhotoPathToImage" />
             <conv:CoordinatesToTextConverter x:Key="CoordinatesToText" />
+            <conv:MetresToTextConverter x:Key="MetresToText" />
             <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="IsNotEmpty" />
             <toolkit:InvertedBoolConverter x:Key="InvertedBool" />
         </ResourceDictionary>

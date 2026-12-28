@@ -32,6 +32,7 @@
     <!-- These open registered routes on top of the section in view. -->
     <MenuItem x:DataType="vm:ShellViewModel" Text="Dispatch bag" Command="{Binding OpenCommand}" CommandParameter="dispatch-bag" />
     <MenuItem x:DataType="vm:ShellViewModel" Text="CSV import" Command="{Binding OpenCommand}" CommandParameter="csv-import" />
+    <MenuItem x:DataType="vm:ShellViewModel" Text="Branch finder" Command="{Binding OpenCommand}" CommandParameter="branch-finder" />
     <FlyoutItem Title="Settings" Route="settings">
         <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" />
     </FlyoutItem>

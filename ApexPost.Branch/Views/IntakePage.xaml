@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.IntakePage"
              x:DataType="vm:IntakeViewModel"
-             Title="Receive parcel">
+             Title="Receive at counter">
     <Shell.BackButtonBehavior>
         <BackButtonBehavior IconOverride="back.png" />
     </Shell.BackButtonBehavior>

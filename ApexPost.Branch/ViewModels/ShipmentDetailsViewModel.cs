@@ -51,7 +51,7 @@ public sealed partial class ShipmentDetailsViewModel : ViewModelBase, IQueryAttr
 
     public bool HasIntake => Intake is not null;
     public string? IntakePhotoPath => Intake?.PhotoFile is { } file ? IntakeStore.PhotoPath(file) : null;
-    public string ReceiveText => HasIntake ? "Update intake" : "Receive parcel";
+    public string ReceiveText => HasIntake ? "Update intake" : "Receive at counter";
 
     private void LoadIntake() => Intake = _intakes.Load(_trackingNumber);
 

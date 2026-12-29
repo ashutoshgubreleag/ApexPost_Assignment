@@ -72,7 +72,8 @@
         <Setter Property="HeightRequest" Value="{OnPlatform Default=120, Android=96}" />
     </Style>
     <Style TargetType="ActivityIndicator">
-        <Setter Property="Color" Value="{StaticResource Primary}" />
+        <!-- The primary blue is faint on the dark background. -->
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Primary}, Dark=White}" />
     </Style>
 
     <!-- Explicit label styles. -->

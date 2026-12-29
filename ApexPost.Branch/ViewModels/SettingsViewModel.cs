@@ -1,36 +1,50 @@
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class SettingsViewModel : ViewModelBase
+public sealed partial class SettingsViewModel : ScanHostViewModel
 {
     private readonly IShipmentDataService _data;
-    private bool _isDark = ThemeService.IsDark;
+    private readonly IPlatformInfo _platform;
 
-    public SettingsViewModel(IShipmentDataService data)
+    public SettingsViewModel(IShipmentDataService data, IPlatformInfo platform, ShipmentFinder finder) : base(finder)
     {
         _data = data;
-        SignOutCommand = new RelayCommand(() => App.Instance.ShowSignIn());
+        _platform = platform;
+        Theme = ThemeService.Mode;
     }
 
-    /// <summary>Two-way bound to the Switch: setting it swaps the theme dictionary at once.</summary>
-    public bool IsDark
+    [ObservableProperty]
+    public partial ThemeMode Theme { get; private set; }
+
+    [RelayCommand]
+    private void ChooseTheme(ThemeMode mode)
     {
-        get => _isDark;
-        set
-        {
-            if (SetProperty(ref _isDark, value)) ThemeService.Apply(value);
-        }
+        ThemeService.Apply(mode);
+        Theme = mode;
     }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BagLimitText))]
+    public partial double BagLimit { get; set; } = AppSettings.BagLimit;
+
+    public string BagLimitText => $"{(int)BagLimit} parcels";
+    public double MaxBagLimit => AppSettings.MaxBagLimit;
+
+    partial void OnBagLimitChanged(double value) => AppSettings.BagLimit = (int)value;
 
     public string UserName => _data.CurrentUser?.UserName ?? string.Empty;
     public string Role => _data.CurrentUser?.Role ?? string.Empty;
-    public string Platform => App.Instance.Platform.PlatformName;
-    public string ApiAddress => _data is InMemoryShipmentDataService ? "In-memory sample data (no network)" : App.Instance.Platform.ApiBaseAddress.ToString();
+    public string Platform => _platform.PlatformName;
+    public string ApiAddress => _data is InMemoryShipmentDataService ? "In-memory sample data (no network)" : _platform.ApiBaseAddress.ToString();
 
-    public RelayCommand SignOutCommand { get; }
-    public RelayCommand ExpireSessionCommand => new(() => (_data as ApiShipmentDataService)?.CorruptTokenForTesting());
+    [RelayCommand]
+    private void SignOut() => App.Instance.ShowSignIn();
+
+    [RelayCommand]
+    private void ExpireSession() => (_data as ApiShipmentDataService)?.CorruptTokenForTesting();
 
     /// <summary>Debug builds only: lets the session-expired path be demonstrated against the live API.</summary>
     public bool ShowDebugTools =>

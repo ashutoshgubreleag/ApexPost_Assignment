@@ -1,70 +1,123 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using ApexPost.Branch.Messages;
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace ApexPost.Branch.ViewModels;
 
-/// <summary>Create and edit share one ViewModel. <c>pushed</c> is true when the page sits on the stack above the list (edit).</summary>
-public sealed class ShipmentEditViewModel : ViewModelBase
+/// <summary>
+/// Create and edit share one ViewModel. The flyout section opens it blank; the "shipment-edit" route passes a mode and a tracking number.
+/// </summary>
+public sealed partial class ShipmentEditViewModel : ViewModelBase, IQueryAttributable
 {
     private readonly IShipmentDataService _data;
-    private readonly Shipment? _existing;
-    private readonly bool _pushed;
-    private string _trackingNumber = string.Empty, _recipientName = string.Empty, _recipientPhone = string.Empty;
-    private string _address = string.Empty, _city = string.Empty, _weightText = string.Empty;
-    private ShipmentStatus _status;
-    private string _trackingError = string.Empty, _nameError = string.Empty, _phoneError = string.Empty;
-    private string _addressError = string.Empty, _cityError = string.Empty, _weightError = string.Empty;
+    private Shipment? _existing;
+    private string _trackingToLoad = string.Empty;
+    private bool _pushed;
 
-    public ShipmentEditViewModel(IShipmentDataService data, Shipment? existing = null, bool pushed = false)
+    public ShipmentEditViewModel(IShipmentDataService data)
     {
         _data = data;
-        _existing = existing;
-        _pushed = pushed;
         foreach (var city in AppConstants.Cities) Cities.Add(city);
-        SaveCommand = Command(SaveAsync, CanSave);
-        CancelCommand = new AsyncRelayCommand(LeaveAsync);
-        DeleteCommand = Command(DeleteAsync, () => IsEdit);
-        Load(existing);
+        Load(null);
     }
 
-    public bool IsEdit => _existing is not null;
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (!query.TryGetValue(Routes.Mode, out var mode)) return;
+        var trackingNumber = query.TryGetValue(Routes.TrackingNumber, out var value) ? Uri.UnescapeDataString((string)value) : string.Empty;
+
+        _pushed = true;
+        IsEdit = (string)mode == Routes.EditMode;
+        OnPropertyChanged(nameof(NavigationIcon));
+        TrackingNumber = trackingNumber;
+
+        if (!IsEdit) return;
+        _trackingToLoad = trackingNumber;
+        if (ReloadCommand.CanExecute(null)) ReloadCommand.Execute(null);
+    }
+
+    /// <summary>True when the shipment to edit could not be read. A failed save must not offer this: reloading would discard the form.</summary>
+    [ObservableProperty]
+    public partial bool LoadFailed { get; private set; }
+
+    [RelayCommand]
+    private async Task ReloadAsync()
+    {
+        LoadFailed = false;
+        await RunAsync(async () =>
+        {
+            _existing = await _data.GetShipmentAsync(_trackingToLoad);
+            Load(_existing);
+        });
+        LoadFailed = _existing is null;
+        SaveCommand.NotifyCanExecuteChanged();
+        DeleteCommand.NotifyCanExecuteChanged();
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageTitle))]
+    public partial bool IsEdit { get; private set; }
+
     public string PageTitle => IsEdit ? "Edit shipment" : "New shipment";
     public string NavigationIcon => _pushed ? "back.png" : "menu.png";
     public ObservableCollection<string> Cities { get; } = [];
     public IReadOnlyList<ShipmentStatus> Statuses => ShipmentStatusInfo.All;
 
-    public string TrackingNumber { get => _trackingNumber; set => Set(ref _trackingNumber, value); }
-    public string RecipientName { get => _recipientName; set => Set(ref _recipientName, value); }
-    public string RecipientPhone { get => _recipientPhone; set => Set(ref _recipientPhone, value); }
-    public string Address { get => _address; set => Set(ref _address, value); }
-    public string City { get => _city; set => Set(ref _city, value); }
-    public string WeightText { get => _weightText; set => Set(ref _weightText, value); }
-    public ShipmentStatus SelectedStatus { get => _status; set => SetProperty(ref _status, value); }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string TrackingNumber { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string RecipientName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string RecipientPhone { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string Address { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string City { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string WeightText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial ShipmentStatus SelectedStatus { get; set; }
 
     // The API's 400 messages, shown next to the matching field.
-    public string TrackingError { get => _trackingError; private set => SetProperty(ref _trackingError, value); }
-    public string NameError { get => _nameError; private set => SetProperty(ref _nameError, value); }
-    public string PhoneError { get => _phoneError; private set => SetProperty(ref _phoneError, value); }
-    public string AddressError { get => _addressError; private set => SetProperty(ref _addressError, value); }
-    public string CityError { get => _cityError; private set => SetProperty(ref _cityError, value); }
-    public string WeightError { get => _weightError; private set => SetProperty(ref _weightError, value); }
+    [ObservableProperty]
+    public partial string TrackingError { get; private set; } = string.Empty;
 
-    public AsyncRelayCommand SaveCommand { get; }
-    public AsyncRelayCommand CancelCommand { get; }
-    public AsyncRelayCommand DeleteCommand { get; }
+    [ObservableProperty]
+    public partial string NameError { get; private set; } = string.Empty;
 
-    private bool Set(ref string field, string value, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
-    {
-        var changed = SetProperty(ref field, value, name);
-        if (changed) SaveCommand.RaiseCanExecuteChanged();
-        return changed;
-    }
+    [ObservableProperty]
+    public partial string PhoneError { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string AddressError { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CityError { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string WeightError { get; private set; } = string.Empty;
 
     // Simple form validation: required fields filled. Ranges and formats are the API's job.
+    // An edit cannot be saved before the shipment has been read.
     private bool CanSave() =>
+        !IsBusy && (!IsEdit || _existing is not null) &&
         (IsEdit || !string.IsNullOrWhiteSpace(TrackingNumber))
         && !string.IsNullOrWhiteSpace(RecipientName) && !string.IsNullOrWhiteSpace(RecipientPhone)
         && !string.IsNullOrWhiteSpace(Address) && !string.IsNullOrWhiteSpace(City) && !string.IsNullOrWhiteSpace(WeightText);
@@ -83,9 +136,21 @@ public sealed class ShipmentEditViewModel : ViewModelBase
         ClearFieldErrors();
     }
 
-    private async Task SaveAsync()
+    [RelayCommand(CanExecute = nameof(CanSave))]
+    private Task SaveAsync() => RunAsync(SaveShipmentAsync);
+
+    private bool CanDelete() => _existing is not null && !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanDelete))]
+    private Task DeleteAsync() => RunAsync(DeleteShipmentAsync);
+
+    [RelayCommand]
+    private Task CancelAsync() => LeaveAsync();
+
+    private async Task SaveShipmentAsync()
     {
         ClearFieldErrors();
+        var isNew = !IsEdit;
         var draft = new Shipment
         {
             TrackingNumber = TrackingNumber.Trim(),
@@ -96,14 +161,14 @@ public sealed class ShipmentEditViewModel : ViewModelBase
             WeightKg = ParseWeight(WeightText),
         };
 
-        if (_existing is null)
+        if (!IsEdit)
         {
             await _data.CreateShipmentAsync(draft);
         }
         else
         {
             await _data.UpdateShipmentAsync(draft);
-            if (SelectedStatus != _existing.Status)
+            if (SelectedStatus != _existing!.Status)
             {
                 try
                 {
@@ -112,29 +177,34 @@ public sealed class ShipmentEditViewModel : ViewModelBase
                 catch (ApiProblem)
                 {
                     // The details were saved; only the status change was refused. Tell the list to reload, then show why.
-                    DataEvents.RaiseShipmentsChanged();
+                    WeakReferenceMessenger.Default.Send(new ShipmentsChangedMessage());
                     throw;
                 }
             }
         }
 
-        DataEvents.RaiseShipmentsChanged();
+        WeakReferenceMessenger.Default.Send(new ShipmentsChangedMessage());
         if (!IsEdit) Load(null);
-        await LeaveAsync();
+
+        // Opened from a scan that found nothing: the new shipment's details take this page's place.
+        if (_pushed && draft.TrackingNumber.Length > 0 && isNew)
+            await Nav.GoToAsync($"../{Routes.ShipmentDetails}", (Routes.TrackingNumber, draft.TrackingNumber));
+        else
+            await LeaveAsync();
     }
 
-    private async Task DeleteAsync()
+    private async Task DeleteShipmentAsync()
     {
         if (_existing is null) return;
         var confirmed = await Nav.ConfirmAsync("Delete shipment", $"Delete {_existing.TrackingNumber}? This cannot be undone.", "Delete", "Keep");
         if (!confirmed) return;
 
         await _data.DeleteShipmentAsync(_existing.TrackingNumber);
-        DataEvents.RaiseShipmentsChanged();
+        WeakReferenceMessenger.Default.Send(new ShipmentsChangedMessage());
         await Nav.PopToRootAsync();
     }
 
-    private Task LeaveAsync() => _pushed ? Nav.PopAsync() : Nav.GoToAsync("//shipments");
+    private Task LeaveAsync() => _pushed ? Nav.GoToAsync("..") : Nav.GoToAsync("//shipments");
 
     protected override void OnProblem(ApiProblem problem)
     {
@@ -161,5 +231,9 @@ public sealed class ShipmentEditViewModel : ViewModelBase
     private static decimal ParseWeight(string text) =>
         decimal.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out var v) || decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out v) ? v : 0;
 
-    protected override void OnBusyChanged() => DeleteCommand.RaiseCanExecuteChanged();
+    protected override void OnBusyChanged()
+    {
+        SaveCommand.NotifyCanExecuteChanged();
+        DeleteCommand.NotifyCanExecuteChanged();
+    }
 }

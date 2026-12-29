@@ -23,6 +23,20 @@ public static partial class HandlerCustomizations
             native.SetPadding(pad, native.PaddingTop, pad, native.PaddingBottom);
         });
 
+        // Parcel notes: the same filled, rounded look as Entry, only on NotesEditor.
+        EditorHandler.Mapper.ModifyMapping(nameof(IView.Background), (handler, view, previous) =>
+        {
+            previous?.Invoke(handler, view);
+            if (view is not Controls.NotesEditor editor) return;
+            var native = handler.PlatformView;
+            var shape = new GradientDrawable();
+            shape.SetColor(editor.BackgroundColor?.ToPlatform() ?? Android.Graphics.Color.Transparent);
+            shape.SetCornerRadius(native.Context.ToPixels(12));
+            native.Background = shape;
+            var pad = (int)native.Context.ToPixels(14);
+            native.SetPadding(pad, pad / 2, pad, pad / 2);
+        });
+
         // 2. Button: Material buttons lift with a shadow and a state animator. Make them flat to match the cards.
         ButtonHandler.Mapper.AppendToMapping("ApexPostFlatButton", (handler, _) =>
         {

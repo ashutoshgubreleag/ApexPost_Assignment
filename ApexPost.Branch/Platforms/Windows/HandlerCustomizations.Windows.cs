@@ -14,6 +14,14 @@ public static partial class HandlerCustomizations
             handler.PlatformView.Padding = new Microsoft.UI.Xaml.Thickness(10, 8, 10, 8);
         });
 
+        // Parcel notes: rounded like Entry, with spell checking, only on NotesEditor.
+        EditorHandler.Mapper.AppendToMapping("ApexPostNotes", (handler, view) =>
+        {
+            if (view is not Controls.NotesEditor) return;
+            handler.PlatformView.CornerRadius = new Microsoft.UI.Xaml.CornerRadius(6);
+            handler.PlatformView.IsSpellCheckEnabled = true;
+        });
+
         // 2. Button: WinUI buttons use a regular weight; use semi-bold and visible keyboard focus for a desktop feel.
         ButtonHandler.Mapper.AppendToMapping("ApexPostSemiBoldButton", (handler, _) =>
         {

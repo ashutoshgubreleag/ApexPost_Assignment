@@ -1,22 +1,28 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:conv="clr-namespace:ApexPost.Branch.Converters"
-             xmlns:themes="clr-namespace:ApexPost.Branch.Resources.Themes"
+             xmlns:themes="clr-namespace:ApexPost.Branch.Resources.Styles"
              x:Class="ApexPost.Branch.App">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
-                <!-- The theme dictionary is swapped at runtime by ThemeService; light is the default. -->
+                <!-- ThemeService swaps this for DarkTheme when the chosen or device theme is dark. -->
                 <themes:LightTheme />
             </ResourceDictionary.MergedDictionaries>
 
             <conv:StatusToColorConverter x:Key="StatusToColor" />
             <conv:StatusToTextConverter x:Key="StatusToText" />
-            <conv:IsNotEmptyConverter x:Key="IsNotEmpty" />
-            <conv:InvertedBoolConverter x:Key="InvertedBool" />
+            <conv:BagFillToColorConverter x:Key="BagFillToColor" />
+            <conv:CsvStateToColorConverter x:Key="CsvStateToColor" />
+            <conv:PhotoPathToImageConverter x:Key="PhotoPathToImage" />
+            <conv:CoordinatesToTextConverter x:Key="CoordinatesToText" />
+            <conv:MetresToTextConverter x:Key="MetresToText" />
+            <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="IsNotEmpty" />
+            <toolkit:InvertedBoolConverter x:Key="InvertedBool" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.IntakePage"
+             x:DataType="vm:IntakeViewModel"
+             Title="Receive at counter">
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IconOverride="back.png" />
+    </Shell.BackButtonBehavior>
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceMedium}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSmall}">
+                <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
+                    <Label Text="{Binding TrackingNumber}" Style="{StaticResource Heading}" />
+                    <Label Text="{Binding Shipment.RecipientName}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="Scan label" Style="{StaticResource SecondaryButton}" VerticalOptions="Start" Command="{Binding ScanCommand}" />
+            </Grid>
+            <Label Text="{Binding ScanResult}" Style="{StaticResource Subtle}" IsVisible="{Binding ScanResult, Converter={StaticResource IsNotEmpty}}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
+                    <Label Text="Photo" FontAttributes="Bold" />
+                    <Image Source="{Binding PhotoPath, Converter={StaticResource PhotoPathToImage}}" HeightRequest="180" />
+                    <Label Text="{Binding PhotoInfo}" Style="{StaticResource Subtle}" IsVisible="{Binding PhotoInfo, Converter={StaticResource IsNotEmpty}}" />
+                    <Button Text="{Binding TakePhotoText}" Command="{Binding TakePhotoCommand}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpaceSmall}">
+                        <Button Text="Choose photo" Style="{StaticResource SecondaryButton}" Command="{Binding ChoosePhotoCommand}" />
+                        <Button Grid.Column="1" Text="Remove" Style="{StaticResource SecondaryButton}" Command="{Binding RemovePhotoCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Condition" Style="{StaticResource FieldLabel}" />
+            <Picker Title="Choose the condition" ItemsSource="{Binding Conditions}" SelectedItem="{Binding Condition}" />
+
+            <Label Text="Notes" Style="{StaticResource FieldLabel}" />
+            <controls:NotesEditor Text="{Binding Notes}" MaxLength="{Binding NotesMaxLength}" Placeholder="Anything worth knowing about this parcel" />
+            <Label Text="{Binding NotesCount}" Style="{StaticResource Subtle}" HorizontalOptions="End" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
+                    <Label Text="Location" FontAttributes="Bold" />
+                    <Label Text="{Binding Fix, Converter={StaticResource CoordinatesToText}}" />
+                    <Label Text="{Binding LocationInfo}" Style="{StaticResource Subtle}" IsVisible="{Binding LocationInfo, Converter={StaticResource IsNotEmpty}}" />
+                    <ActivityIndicator IsRunning="{Binding GetLocationCommand.IsRunning}" IsVisible="{Binding GetLocationCommand.IsRunning}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSmall}">
+                        <Picker Title="Accuracy" ItemsSource="{Binding Accuracies}" SelectedItem="{Binding Accuracy}" />
+                        <Button Grid.Column="1" Text="Get location" Style="{StaticResource SecondaryButton}" Command="{Binding GetLocationCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Save intake" Command="{Binding SaveCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

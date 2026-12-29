@@ -4,9 +4,9 @@ namespace ApexPost.Branch.Views;
 
 public partial class SettingsPage : ContentPage
 {
-    public SettingsPage()
+    public SettingsPage(SettingsViewModel viewModel)
     {
         InitializeComponent();
-        BindingContext = new SettingsViewModel(App.Instance.Data);
+        BindingContext = viewModel;
     }
 }

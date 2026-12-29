@@ -1,22 +1,22 @@
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>Behind the floating bottom bar. Tapping the tab you are already on does nothing (no repeat navigation).</summary>
-public sealed class BottomBarViewModel : ObservableObject
+public sealed partial class BottomBarViewModel : ObservableObject
 {
-    private string _activeRoute = string.Empty;
+    [ObservableProperty]
+    public partial string ActiveRoute { get; set; } = string.Empty;
 
-    public BottomBarViewModel() => NavigateCommand = new AsyncRelayCommand(NavigateAsync);
-
-    public string ActiveRoute { get => _activeRoute; set => SetProperty(ref _activeRoute, value); }
-
-    public AsyncRelayCommand NavigateCommand { get; }
-
-    private async Task NavigateAsync(object? parameter)
+    [RelayCommand]
+    private async Task NavigateAsync(string? route)
     {
-        if (parameter is not string route || route == ActiveRoute) return;
+        if (route is null || route == ActiveRoute) return;
         await Nav.GoToAsync("//" + route);
     }
+
+    [RelayCommand]
+    private Task ScanAsync() => Nav.GoToAsync(Routes.Scanner, (Routes.Purpose, Routes.FindPurpose));
 }

@@ -3,11 +3,14 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
-             x:Class="ApexPost.Branch.Controls.OverviewView">
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Controls.OverviewView"
+             x:DataType="vm:ShipmentDetailsViewModel">
     <ScrollView>
+        <VerticalStackLayout Spacing="{StaticResource SpaceMedium}">
         <!-- Grid: a label / value table. -->
         <Border Style="{StaticResource Card}" Margin="0,4,0,0" VerticalOptions="Start">
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="20" RowSpacing="12">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceLarge}" RowSpacing="{StaticResource SpaceMedium}">
                 <Label Text="Status" Style="{StaticResource Subtle}" VerticalOptions="Center" />
                 <controls:StatusBadge Grid.Column="1" Status="{Binding Shipment.Status}" />
                 <Label Grid.Row="1" Text="Recipient" Style="{StaticResource Subtle}" />
@@ -21,8 +24,26 @@
                 <Label Grid.Row="5" Text="Weight" Style="{StaticResource Subtle}" />
                 <Label Grid.Row="5" Grid.Column="1" Text="{Binding Shipment.WeightKg, StringFormat='{0:0.00} kg'}" />
                 <Label Grid.Row="6" Text="Created" Style="{StaticResource Subtle}" />
-                <Label Grid.Row="6" Grid.Column="1" Text="{Binding Shipment.CreatedAtUtc, StringFormat='{0:dd MMM yyyy, HH:mm}'}" />
+                <Label Grid.Row="6" Grid.Column="1" Text="{Binding Shipment.CreatedLocal, StringFormat='{0:dd MMM yyyy, HH:mm}'}" />
             </Grid>
         </Border>
+
+        <!-- Intake: recorded on this device, so it is separate from what the server knows. -->
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
+                <Label Text="Intake" FontAttributes="Bold" />
+                <Label Text="Not received on this device yet." Style="{StaticResource Subtle}" IsVisible="{Binding HasIntake, Converter={StaticResource InvertedBool}}" />
+                <VerticalStackLayout IsVisible="{Binding HasIntake}" Spacing="{StaticResource SpaceSmall}">
+                    <Image Source="{Binding IntakePhotoPath, Converter={StaticResource PhotoPathToImage}}" HeightRequest="160" HorizontalOptions="Start" />
+                    <Label Text="{Binding Intake.Condition, StringFormat='Condition: {0}'}" />
+                    <Label Text="{Binding Intake.Notes}" IsVisible="{Binding Intake.Notes, Converter={StaticResource IsNotEmpty}}" />
+                    <Label Text="{Binding Intake.Location, Converter={StaticResource CoordinatesToText}}" />
+                    <Label Text="{Binding Intake.ReceivedLocal, StringFormat='Received {0:dd MMM yyyy, HH:mm}'}" Style="{StaticResource Subtle}" />
+                    <Label Text="{Binding Intake.ReceivedBy, StringFormat='By {0}'}" Style="{StaticResource Subtle}" />
+                </VerticalStackLayout>
+                <Button Text="{Binding ReceiveText}" Command="{Binding ReceiveCommand}" HorizontalOptions="Start" />
+            </VerticalStackLayout>
+        </Border>
+        </VerticalStackLayout>
     </ScrollView>
 </ContentView>

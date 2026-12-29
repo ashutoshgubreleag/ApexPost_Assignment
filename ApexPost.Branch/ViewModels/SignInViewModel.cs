@@ -1,42 +1,21 @@
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class SignInViewModel : ViewModelBase
+public sealed partial class SignInViewModel(IShipmentDataService data) : ViewModelBase
 {
-    private readonly IShipmentDataService _data;
-    private string _userName = string.Empty;
-    private string _password = string.Empty;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SignInCommand))]
+    public partial string UserName { get; set; } = string.Empty;
 
-    public SignInViewModel(IShipmentDataService data, string? message = null)
-    {
-        _data = data;
-        SignInCommand = Command(SignInAsync, CanSignIn);
-        CourierCommand = Command(CourierAsync);
-        if (message is not null) ErrorMessage = message;
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SignInCommand))]
+    public partial string Password { get; set; } = string.Empty;
 
-    public string UserName
-    {
-        get => _userName;
-        set
-        {
-            if (SetProperty(ref _userName, value)) SignInCommand.RaiseCanExecuteChanged();
-        }
-    }
-
-    public string Password
-    {
-        get => _password;
-        set
-        {
-            if (SetProperty(ref _password, value)) SignInCommand.RaiseCanExecuteChanged();
-        }
-    }
-
-    public AsyncRelayCommand SignInCommand { get; }
-    public AsyncRelayCommand CourierCommand { get; }
+    /// <summary>Why the user is back on this page, for example an expired session.</summary>
+    public void ShowMessage(string message) => ErrorMessage = message;
 
     /// <summary>The Courier shortcut uses the API's Development-only token endpoint, so it is shown in Debug builds only.</summary>
     public bool ShowDevSignIn =>
@@ -49,22 +28,24 @@ public sealed class SignInViewModel : ViewModelBase
     // Simple form validation: both fields filled. The API stays the final judge.
     private bool CanSignIn() => !string.IsNullOrWhiteSpace(UserName) && !string.IsNullOrEmpty(Password);
 
-    private async Task SignInAsync()
+    [RelayCommand(CanExecute = nameof(CanSignIn))]
+    private Task SignInAsync() => RunAsync(async () =>
     {
-        await _data.SignInAsync(UserName.Trim(), Password);
+        await data.SignInAsync(UserName.Trim(), Password);
         App.Instance.ShowMain();
-    }
+    });
 
-    private async Task CourierAsync()
+    [RelayCommand]
+    private Task CourierAsync() => RunAsync(async () =>
     {
-        await _data.SignInAsDevCourierAsync();
+        await data.SignInAsDevCourierAsync();
         App.Instance.ShowMain();
-    }
+    });
 
     protected override void OnProblem(ApiProblem problem)
     {
         if (problem.Status == 401) ErrorMessage = "Wrong user name or password.";
     }
 
-    protected override void OnBusyChanged() => SignInCommand.RaiseCanExecuteChanged();
+    protected override void OnBusyChanged() => SignInCommand.NotifyCanExecuteChanged();
 }

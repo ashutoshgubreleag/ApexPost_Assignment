@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.ScannerPage"
+             x:DataType="vm:ScannerViewModel"
+             x:Name="Page"
+             Title="Scan">
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IconOverride="back.png" />
+    </Shell.BackButtonBehavior>
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}" EventName="Appearing" Command="{Binding StartCameraCommand}" />
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}" EventName="Disappearing" Command="{Binding StopCameraCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="*,Auto">
+        <!-- Camera preview with the aiming frame laid over it. -->
+        <Grid BackgroundColor="Black">
+            <controls:ScannerView IsScanning="{Binding IsCameraOn}" IsTorchOn="{Binding IsTorchOn}" DetectedCommand="{Binding DetectedCommand}" />
+            <Border InputTransparent="True" Stroke="White" StrokeThickness="3" BackgroundColor="Transparent"
+                    WidthRequest="260" HeightRequest="220" HorizontalOptions="Center" VerticalOptions="Center">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding Flash}" Value="{x:Static vm:ScanFlash.Accepted}">
+                        <Setter Property="Stroke" Value="{StaticResource Success}" />
+                        <Setter Property="StrokeThickness" Value="10" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding Flash}" Value="{x:Static vm:ScanFlash.Rejected}">
+                        <Setter Property="Stroke" Value="{StaticResource Danger}" />
+                        <Setter Property="StrokeThickness" Value="10" />
+                    </DataTrigger>
+                </Border.Triggers>
+            </Border>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceSmall}">
+                <Label Text="{Binding BagCountText}" Style="{StaticResource Heading}" HorizontalTextAlignment="Center" IsVisible="{Binding IsBagMode}" />
+                <Label Text="{Binding StatusText}" HorizontalTextAlignment="Center" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSmall}" IsVisible="{Binding HasCameraScanning}">
+                    <Button Text="{Binding TorchText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleTorchCommand}" />
+                    <Button Grid.Column="1" Text="Start camera" Command="{Binding StartCameraCommand}" IsVisible="{Binding CanStartCamera}" />
+                </Grid>
+                <Button Text="Done" Command="{Binding DoneCommand}" IsVisible="{Binding IsBagMode}" />
+                <Label Text="Or type the tracking number (APX- and 8 digits)" Style="{StaticResource FieldLabel}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSmall}">
+                    <Entry Text="{Binding ManualText}" Keyboard="Plain" ReturnType="Go" ReturnCommand="{Binding UseManualCommand}">
+                        <Entry.Behaviors>
+                            <behaviors:TrackingNumberBehavior IsValid="{Binding IsManualValid}" />
+                        </Entry.Behaviors>
+                    </Entry>
+                    <Button Grid.Column="1" Text="Use" Command="{Binding UseManualCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

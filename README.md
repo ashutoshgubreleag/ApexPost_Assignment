@@ -432,6 +432,7 @@ If you only run one platform you only need that one instance.
 |---|---|---|
 | Windows | `https://localhost:7153/` | `ApexPost.Branch/Platforms/Windows/PlatformInfo.cs` |
 | Android emulator | `http://10.0.2.2:5253/` (10.0.2.2 is the PC; the emulator does not trust the dev certificate, so plain http, **Development only**) | `ApexPost.Branch/Platforms/Android/PlatformInfo.cs` |
+| Android phone on USB | `http://localhost:5253/`, forwarded to the PC by `adb reverse tcp:5253 tcp:5253` (repeat after reconnecting; **Development only**) | `ApexPost.Branch/Platforms/Android/PlatformInfo.cs` |
 
 The Android manifest allows cleartext traffic for this reason. A release build must use https and a real certificate.
 
@@ -447,8 +448,58 @@ dotnet build .\ApexPost.Branch -f net10.0-android -t:Run
 ```
 
 Sign in with `admin@apexpost.local` and the demo password from section 3 above. In Debug builds a "Dev: sign in as Courier" button uses `/dev/token`
-(needed to see Courier-only behaviour and the 403 responses). Switching to sample data without the API: change the one line in `App.CreateDataService` to `new InMemoryShipmentDataService()`.
+(needed to see Courier-only behaviour and the 403 responses). Switching to sample data without the API: change the `IShipmentDataService` registration in `MauiProgram.RegisterServices` to `AddSingleton<IShipmentDataService, InMemoryShipmentDataService>()`.
 
 ### AI usage (Weeks 7 and 8)
 
 Claude Code (Claude Sonnet 5.5) planned the work, wrote most of the C# and XAML and these documents, ran the emulator and captured the screenshots. See the AI usage note in [MAUI-DESIGN.md](docs/week7-8/MAUI-DESIGN.md#12-ai-usage-note).
+
+---
+
+## Week 9: Branch Operations Toolkit
+
+Repository: https://github.com/ashutoshgubreleag/ApexPost_Assignment (branch `week9-branch-ops`).
+
+Adds to `ApexPost.Branch`: scanning, parcel intake with photo and location, dispatch bags, shipment labels, CSV bulk import, a branch finder, a day report and System / Light / Dark themes. The API is unchanged.
+
+Design: [docs/week9/WEEK9-DESIGN.md](docs/week9/WEEK9-DESIGN.md). Decisions: [DECISIONS.md](DECISIONS.md). Screenshots are in `docs/week9/`. Sample import file: [samples/shipments.csv](samples/shipments.csv).
+
+### Run on Android
+
+Start the API over http as in [Weeks 7 and 8](#1-start-the-api), then:
+
+```powershell
+# Emulator
+dotnet build .\ApexPost.Branch -f net10.0-android -t:Run
+
+# Phone on USB, with USB debugging on
+adb reverse tcp:5253 tcp:5253
+dotnet build .\ApexPost.Branch -f net10.0-android -t:Run
+```
+
+The app asks for each permission when you first use the feature:
+
+| Permission | Asked when | Without it |
+|---|---|---|
+| Camera | Opening the scanner, or **Take photo** | Type the tracking number; choose an existing photo |
+| Location | **Get location** on intake, or opening the branch finder | Intake saves without it; branches are listed by name |
+
+On an emulator, set a position in its Extended controls (Location) before using the branch finder.
+
+### What works on Windows
+
+| Feature | On Windows |
+|---|---|
+| Scanner | No camera scanning; type the tracking number |
+| Photo | **Take photo** opens the Windows Camera app; **Choose photo** opens a file dialog |
+| Location | Uses the PC's location if Windows allows it |
+| Vibration | None |
+| Label, dispatch bag, CSV import, day report, themes | Work as on Android |
+
+### Packages added
+
+Only these, as the brief allows: `CommunityToolkit.Mvvm` 8.4.2, `CommunityToolkit.Maui` 16.0.0 and one barcode library, `ZXing.Net.Maui.Controls` 0.10.4.
+
+### AI usage (Week 9)
+
+See the [AI usage note](docs/week9/WEEK9-DESIGN.md#9-ai-usage-note).

@@ -83,9 +83,10 @@ public sealed partial class InMemoryShipmentDataService : IShipmentDataService
         return _scans.TryGetValue(trackingNumber, out var list) ? list.OrderByDescending(s => s.ScannedAtUtc).ToList() : [];
     }
 
-    public async Task<Shipment> CreateShipmentAsync(Shipment shipment)
+    public async Task<Shipment> CreateShipmentAsync(Shipment shipment, CancellationToken cancellationToken = default)
     {
         await DelayAsync();
+        cancellationToken.ThrowIfCancellationRequested();
         var errors = Validate(shipment, includeTracking: true);
         if (errors.Count > 0) throw new ApiProblem(400, "One or more validation errors occurred.", null, errors);
         if (_shipments.Any(s => s.TrackingNumber.Equals(shipment.TrackingNumber, StringComparison.OrdinalIgnoreCase)))

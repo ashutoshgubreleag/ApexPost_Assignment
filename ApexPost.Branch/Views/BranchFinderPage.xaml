@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.BranchFinderPage"
+             x:DataType="vm:BranchFinderViewModel"
+             x:Name="Page"
+             Title="Branch finder">
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior IconOverride="back.png" />
+    </Shell.BackButtonBehavior>
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior BindingContext="{Binding BindingContext, Source={x:Reference Page}, x:DataType=ContentPage}" EventName="Appearing" Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" RowDefinitions="Auto,Auto,*" RowSpacing="{StaticResource SpaceMedium}">
+        <VerticalStackLayout Spacing="{StaticResource SpaceSmall}">
+            <Button Text="Find nearest" Command="{Binding LocateCommand}" />
+            <Label Text="{Binding LocationInfo}" Style="{StaticResource Subtle}" IsVisible="{Binding LocationInfo, Converter={StaticResource IsNotEmpty}}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource Danger}" IsVisible="{Binding HasError}" />
+        </VerticalStackLayout>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" IsVisible="{Binding HasSelection}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
+                <Label Text="{Binding Selected.Branch.Name}" FontAttributes="Bold" />
+                <Label Text="{Binding Selected.Branch.Address}" />
+                <Label Text="{Binding Selected.Branch.City}" />
+                <Label Text="{Binding Selected.Branch.Phone, StringFormat='Phone {0}'}" />
+                <Label Text="{Binding Selected.Branch.Hours, StringFormat='Open {0}'}" />
+                <Label Text="{Binding Selected.Branch.Latitude, StringFormat='Latitude {0:0.0000}'}" Style="{StaticResource Subtle}" />
+                <Label Text="{Binding Selected.Branch.Longitude, StringFormat='Longitude {0:0.0000}'}" Style="{StaticResource Subtle}" />
+                <Label Text="{Binding Selected.Metres, Converter={StaticResource MetresToText}}" Style="{StaticResource Subtle}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Branches}" SelectionMode="Single" SelectedItem="{Binding Selected, Mode=TwoWay}">
+            <CollectionView.EmptyView>
+                <Label Text="No branches to show." Style="{StaticResource Subtle}" HorizontalTextAlignment="Center" Margin="0,24" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:BranchDistance">
+                    <Grid Padding="0,0,0,8">
+                    <!-- The details card above shows what is selected, so the row drops the platform's own highlight. -->
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup Name="CommonStates">
+                            <VisualState Name="Normal" />
+                            <VisualState Name="Selected">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+                    <Border Style="{StaticResource Card}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSmall}">
+                            <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
+                                <Label Text="{Binding Branch.Name}" FontAttributes="Bold" />
+                                <Label Text="{Binding Branch.City}" Style="{StaticResource Subtle}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="{Binding Metres, Converter={StaticResource MetresToText}}" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

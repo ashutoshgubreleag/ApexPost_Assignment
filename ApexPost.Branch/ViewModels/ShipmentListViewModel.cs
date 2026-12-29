@@ -1,44 +1,23 @@
 using System.Collections.ObjectModel;
+using ApexPost.Branch.Messages;
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
-using ApexPost.Branch.Views;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace ApexPost.Branch.ViewModels;
 
-public sealed class ShipmentListViewModel : ViewModelBase
+public sealed partial class ShipmentListViewModel : ScanHostViewModel
 {
     private readonly IShipmentDataService _data;
-    private string _searchText = string.Empty;
-    private string _pageText = string.Empty;
     private ShipmentStatus? _statusFilter;
-    private Shipment? _selected;
     private int _page = 1;
     private int _totalPages = 1;
-    private bool _isEmpty;
 
-    public ShipmentListViewModel(IShipmentDataService data)
+    public ShipmentListViewModel(IShipmentDataService data, ShipmentFinder finder) : base(finder)
     {
         _data = data;
-        LoadCommand = Command(LoadAsync);
-        SearchCommand = Command(() =>
-        {
-            _page = 1;
-            return LoadAsync();
-        });
-        NextCommand = Command(() =>
-        {
-            _page++;
-            return LoadAsync();
-        }, () => _page < _totalPages && !IsBusy);
-        PreviousCommand = Command(() =>
-        {
-            _page--;
-            return LoadAsync();
-        }, () => _page > 1 && !IsBusy);
-        FilterCommand = new RelayCommand(o => ApplyFilter((StatusChip)o!));
-        OpenCommand = new AsyncRelayCommand(OpenAsync);
-        NewCommand = new AsyncRelayCommand(() => Nav.GoToAsync("//newshipment"));
 
         Chips.Add(new StatusChip(null, "All", FilterCommand) { IsSelected = true });
         foreach (var status in ShipmentStatusInfo.All)
@@ -46,31 +25,83 @@ public sealed class ShipmentListViewModel : ViewModelBase
             Chips.Add(new StatusChip(status, ShipmentStatusInfo.Display(status), FilterCommand));
         }
 
-        DataEvents.ShipmentsChanged += () => LoadCommand.Execute(null);
-        LoadCommand.Execute(null);
+        WeakReferenceMessenger.Default.Register<ShipmentListViewModel, ShipmentsChangedMessage>(this, static (viewModel, _) => viewModel.Reload());
+        Reload();
     }
 
     public ObservableCollection<Shipment> Items { get; } = [];
     public ObservableCollection<StatusChip> Chips { get; } = [];
 
-    public string SearchText { get => _searchText; set => SetProperty(ref _searchText, value); }
-    public string PageText { get => _pageText; private set => SetProperty(ref _pageText, value); }
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string PageText { get; private set; } = string.Empty;
 
     /// <summary>Two-way bound to the CollectionView so the highlight can be cleared after a tap.</summary>
-    public Shipment? Selected { get => _selected; set => SetProperty(ref _selected, value); }
+    [ObservableProperty]
+    public partial Shipment? Selected { get; set; }
 
     /// <summary>True only after a successful load returned nothing.</summary>
-    public bool IsEmpty { get => _isEmpty; private set => SetProperty(ref _isEmpty, value); }
+    [ObservableProperty]
+    public partial bool IsEmpty { get; private set; }
 
-    public AsyncRelayCommand LoadCommand { get; }
-    public AsyncRelayCommand SearchCommand { get; }
-    public AsyncRelayCommand NextCommand { get; }
-    public AsyncRelayCommand PreviousCommand { get; }
-    public RelayCommand FilterCommand { get; }
-    public AsyncRelayCommand OpenCommand { get; }
-    public AsyncRelayCommand NewCommand { get; }
+    private void Reload()
+    {
+        if (LoadCommand.CanExecute(null)) LoadCommand.Execute(null);
+    }
 
-    private async Task LoadAsync()
+    [RelayCommand]
+    private Task LoadAsync() => RunAsync(FetchAsync);
+
+    [RelayCommand]
+    private Task SearchAsync()
+    {
+        _page = 1;
+        return RunAsync(FetchAsync);
+    }
+
+    private bool CanGoNext() => _page < _totalPages && !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanGoNext))]
+    private Task NextAsync()
+    {
+        _page++;
+        return RunAsync(FetchAsync);
+    }
+
+    private bool CanGoPrevious() => _page > 1 && !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanGoPrevious))]
+    private Task PreviousAsync()
+    {
+        _page--;
+        return RunAsync(FetchAsync);
+    }
+
+    [RelayCommand]
+    private void Filter(StatusChip? chip)
+    {
+        if (chip is null) return;
+        foreach (var other in Chips) other.IsSelected = other == chip;
+        _statusFilter = chip.Status;
+        _page = 1;
+        Reload();
+    }
+
+    // Item tap: CollectionView.SelectionChangedCommand passes the tapped shipment here (no code-behind event).
+    [RelayCommand]
+    private async Task OpenAsync(Shipment? shipment)
+    {
+        if (shipment is null) return;
+        Selected = null;
+        await Nav.GoToAsync(Routes.ShipmentDetails, (Routes.TrackingNumber, shipment.TrackingNumber));
+    }
+
+    [RelayCommand]
+    private Task NewAsync() => Nav.GoToAsync("//newshipment");
+
+    private async Task FetchAsync()
     {
         IsEmpty = false;
         var result = await _data.GetShipmentsAsync(SearchText, _statusFilter, null, _page, AppConstants.PageSize);
@@ -83,26 +114,10 @@ public sealed class ShipmentListViewModel : ViewModelBase
         RaisePagingChanged();
     }
 
-    private void ApplyFilter(StatusChip chip)
-    {
-        foreach (var other in Chips) other.IsSelected = other == chip;
-        _statusFilter = chip.Status;
-        _page = 1;
-        LoadCommand.Execute(null);
-    }
-
-    // Item tap: CollectionView.SelectionChangedCommand passes the tapped shipment here (no code-behind event).
-    private async Task OpenAsync(object? parameter)
-    {
-        if (parameter is not Shipment shipment) return;
-        Selected = null;
-        await Nav.PushAsync(new ShipmentDetailsPage(new ShipmentDetailsViewModel(_data, shipment)));
-    }
-
     private void RaisePagingChanged()
     {
-        NextCommand.RaiseCanExecuteChanged();
-        PreviousCommand.RaiseCanExecuteChanged();
+        NextCommand.NotifyCanExecuteChanged();
+        PreviousCommand.NotifyCanExecuteChanged();
     }
 
     protected override void OnBusyChanged() => RaisePagingChanged();

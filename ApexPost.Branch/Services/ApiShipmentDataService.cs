@@ -108,7 +108,7 @@ public sealed partial class ApiShipmentDataService : IShipmentDataService
         }).ToList();
     }
 
-    public async Task<Shipment> CreateShipmentAsync(Shipment shipment) =>
+    public async Task<Shipment> CreateShipmentAsync(Shipment shipment, CancellationToken cancellationToken = default) =>
         Map(await GuardAsync(() => _client.CreateShipmentAsync(new CreateShipmentRequest
         {
             TrackingNumber = shipment.TrackingNumber,
@@ -117,7 +117,7 @@ public sealed partial class ApiShipmentDataService : IShipmentDataService
             Address = shipment.Address,
             City = shipment.City,
             WeightKg = shipment.WeightKg,
-        })));
+        }, cancellationToken), cancellationToken: cancellationToken));
 
     public async Task<Shipment> UpdateShipmentAsync(Shipment shipment) =>
         Map(await GuardAsync(() => _client.UpdateShipmentAsync(shipment.TrackingNumber, new UpdateShipmentRequest
@@ -149,7 +149,7 @@ public sealed partial class ApiShipmentDataService : IShipmentDataService
         ToInt((await GuardAsync(() => _client.ListShipmentsAsync(1, 1, status, null!))).TotalCount);
 
     /// <summary>Runs one API call and turns every failure into an <see cref="ApiProblem"/>. A 401 on a signed-in call ends the session.</summary>
-    private async Task<T> GuardAsync<T>(Func<Task<T>> call, bool signedInCall = true)
+    private async Task<T> GuardAsync<T>(Func<Task<T>> call, bool signedInCall = true, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -164,6 +164,10 @@ public sealed partial class ApiShipmentDataService : IShipmentDataService
             }
 
             throw problem;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw; // The user cancelled: that is not an unreachable server.
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or IOException)
         {

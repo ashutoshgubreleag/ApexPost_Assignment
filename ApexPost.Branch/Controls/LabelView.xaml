@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             x:Class="ApexPost.Branch.Controls.LabelView"
+             x:DataType="models:Shipment">
+    <!-- A printed label, not a themed surface: scanners need black on white, so it stays that way in dark mode. -->
+    <Border BackgroundColor="White" Stroke="Black" StrokeThickness="2" Padding="{StaticResource SpaceLarge}">
+        <VerticalStackLayout Spacing="{StaticResource SpaceMedium}">
+            <Label Text="ApexPost" TextColor="Black" FontSize="{StaticResource HeadingFontSize}" FontAttributes="Bold" HorizontalOptions="Center" />
+            <controls:BarcodeImage Format="QR_CODE" Value="{Binding TrackingNumber}"
+                                   WidthRequest="220" HeightRequest="220" HorizontalOptions="Center" />
+            <controls:BarcodeImage Format="CODE_128" Value="{Binding TrackingNumber}"
+                                   WidthRequest="320" HeightRequest="90" HorizontalOptions="Center" />
+            <Label Text="{Binding TrackingNumber}" TextColor="Black" FontSize="{StaticResource SubheadingFontSize}" FontAttributes="Bold" HorizontalOptions="Center" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceMedium}">
+                <Label Text="{Binding City}" TextColor="Black" />
+                <Label Grid.Column="1" Text="{Binding WeightKg, StringFormat='{0:0.##} kg'}" TextColor="Black" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

@@ -2,6 +2,7 @@
 <!-- The flyout is the main structure. Each FlyoutItem's Route is what GoToAsync("//route") uses. Shell is never wrapped in a NavigationPage. -->
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
        xmlns:views="clr-namespace:ApexPost.Branch.Views"
        x:Class="ApexPost.Branch.AppShell"
        Shell.BackgroundColor="{DynamicResource BarBackground}"
@@ -12,10 +13,10 @@
        FlyoutBehavior="{OnIdiom Phone=Flyout, Default=Locked}">
 
     <Shell.FlyoutHeader>
-        <Grid BackgroundColor="{DynamicResource BarBackground}" Padding="20,28,20,20" RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
-            <Label Text="ApexPost" FontSize="24" FontAttributes="Bold" TextColor="White" />
+        <Grid x:DataType="vm:ShellViewModel" BackgroundColor="{DynamicResource BarBackground}" Padding="20,28,20,20" RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource SpaceTiny}">
+            <Label Text="ApexPost" FontSize="{StaticResource HeadingFontSize}" FontAttributes="Bold" TextColor="White" />
             <Label Grid.Row="1" Text="{Binding UserName}" TextColor="White" />
-            <Label Grid.Row="2" Text="{Binding Role}" TextColor="#BFD3FF" FontSize="12" />
+            <Label Grid.Row="2" Text="{Binding Role}" TextColor="#BFD3FF" FontSize="{StaticResource CaptionFontSize}" />
         </Grid>
     </Shell.FlyoutHeader>
 
@@ -28,6 +29,11 @@
     <FlyoutItem Title="New Shipment" Route="newshipment">
         <ShellContent ContentTemplate="{DataTemplate views:ShipmentEditPage}" />
     </FlyoutItem>
+    <!-- These open registered routes on top of the section in view. -->
+    <MenuItem x:DataType="vm:ShellViewModel" Text="Dispatch bag" Command="{Binding OpenCommand}" CommandParameter="dispatch-bag" />
+    <MenuItem x:DataType="vm:ShellViewModel" Text="CSV import" Command="{Binding OpenCommand}" CommandParameter="csv-import" />
+    <MenuItem x:DataType="vm:ShellViewModel" Text="Branch finder" Command="{Binding OpenCommand}" CommandParameter="branch-finder" />
+    <MenuItem x:DataType="vm:ShellViewModel" Text="Day report" Command="{Binding OpenCommand}" CommandParameter="day-report" />
     <FlyoutItem Title="Settings" Route="settings">
         <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" />
     </FlyoutItem>

@@ -19,6 +19,9 @@ public sealed partial class DispatchBagViewModel : ViewModelBase
 
     public DispatchBag Bag { get; } = new();
 
+    public IReadOnlyList<BagGroup> Groups =>
+        Bag.Items.GroupBy(item => item.City).OrderBy(group => group.Key).Select(group => new BagGroup(group.Key, group)).ToList();
+
     public string CountText => $"{Bag.Items.Count} of {Bag.Limit} parcels";
     public string WeightText => $"{Bag.TotalWeightKg:0.00} kg";
     public double Fill => Bag.Limit == 0 ? 0 : (double)Bag.Items.Count / Bag.Limit;
@@ -77,6 +80,7 @@ public sealed partial class DispatchBagViewModel : ViewModelBase
 
     private void Refresh()
     {
+        OnPropertyChanged(nameof(Groups));
         OnPropertyChanged(nameof(CountText));
         OnPropertyChanged(nameof(WeightText));
         OnPropertyChanged(nameof(Fill));

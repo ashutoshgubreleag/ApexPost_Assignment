@@ -38,6 +38,7 @@
 
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceSmall}">
+                <Label Text="{Binding BagCountText}" Style="{StaticResource Heading}" HorizontalTextAlignment="Center" IsVisible="{Binding IsBagMode}" />
                 <Label Text="{Binding StatusText}" HorizontalTextAlignment="Center" />
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSmall}" IsVisible="{Binding HasCameraScanning}">
                     <Button Text="{Binding TorchText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleTorchCommand}" />

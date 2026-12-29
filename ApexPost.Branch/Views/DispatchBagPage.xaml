@@ -35,17 +35,21 @@
             <Label Text="{Binding Message}" IsVisible="{Binding Message, Converter={StaticResource IsNotEmpty}}" />
         </VerticalStackLayout>
 
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Bag.Items}">
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Groups}" IsGrouped="True">
             <CollectionView.EmptyView>
                 <Label Text="The bag is empty. Scan a label or type its number." Style="{StaticResource Subtle}" HorizontalTextAlignment="Center" Margin="0,24" />
             </CollectionView.EmptyView>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="models:BagGroup">
+                    <Label Text="{Binding Title}" FontAttributes="Bold" Margin="0,4,0,6" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:BagItem">
                     <Border Style="{StaticResource Card}" Margin="0,0,0,8">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSmall}">
                             <VerticalStackLayout Spacing="{StaticResource SpaceTiny}">
                                 <Label Text="{Binding TrackingNumber}" FontAttributes="Bold" />
-                                <Label Text="{Binding City}" Style="{StaticResource Subtle}" />
                                 <Label Text="{Binding WeightKg, StringFormat='{0:0.00} kg'}" Style="{StaticResource Subtle}" />
                             </VerticalStackLayout>
                             <Button Grid.Column="1" Text="Remove" Style="{StaticResource SecondaryButton}" VerticalOptions="Center"

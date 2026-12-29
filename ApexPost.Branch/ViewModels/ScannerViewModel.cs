@@ -23,6 +23,8 @@ public sealed partial class ScannerViewModel(IPermissionService permissions, Bag
 
     public bool IsBagMode => _bag is not null;
 
+    public string BagCountText => _bag is null ? string.Empty : $"{_bag.Items.Count} of {_bag.Limit} in the bag";
+
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
         if (query.TryGetValue(Routes.Purpose, out var purpose)) _purpose = (string)purpose;
@@ -30,6 +32,7 @@ public sealed partial class ScannerViewModel(IPermissionService permissions, Bag
         {
             _bag = (DispatchBag)bag;
             OnPropertyChanged(nameof(IsBagMode));
+            OnPropertyChanged(nameof(BagCountText));
         }
     }
 
@@ -138,6 +141,7 @@ public sealed partial class ScannerViewModel(IPermissionService permissions, Bag
             var (added, message) = await packer.AddAsync(bag, trackingNumber);
             _lastInBagAt = DateTime.UtcNow;
             StatusText = message;
+            OnPropertyChanged(nameof(BagCountText));
             Flash = added ? ScanFlash.Accepted : ScanFlash.Rejected;
             Vibrate(added ? 120 : 400);
             if (added && !fromCamera) ManualText = TrackingNumbers.Prefix;

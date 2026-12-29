@@ -197,6 +197,4 @@ Tool: Claude Code (Anthropic).
 
 Used for: the implementation plan, the C# and XAML, the barcode trial app, running the builds, driving the emulator and the Windows app, most screenshots, and drafting this document, the plan and the README section.
 
-`DECISIONS.md`: D1 to D8 were drafted with Claude Code, with my trainer's permission.
-
-What I changed: _to be filled in by me before submission._
+What I changed and who did what: the code implementation was done by Claude Code. I decided what to do and gave the instructions.

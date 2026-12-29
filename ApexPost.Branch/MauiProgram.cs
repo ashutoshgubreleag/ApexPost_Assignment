@@ -2,6 +2,7 @@
 using ApexPost.Branch.ViewModels;
 using ApexPost.Branch.Views;
 using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Storage;
 using Microsoft.Extensions.Logging;
 using ZXing.Net.Maui.Controls;
 
@@ -44,6 +45,7 @@ public static class MauiProgram
 		services.AddSingleton<PhotoService>();
 		services.AddSingleton<LocationService>();
 		services.AddSingleton<BranchCatalog>();
+		services.AddSingleton<IFileSaver>(FileSaver.Default);
 
 		// The one line that picks the back end. Swap for AddSingleton<IShipmentDataService, InMemoryShipmentDataService>()
 		// to run on sample data: no page or ViewModel changes.
@@ -77,6 +79,8 @@ public static class MauiProgram
 		services.AddTransient<CsvImportViewModel>();
 		services.AddTransient<BranchFinderPage>();
 		services.AddTransient<BranchFinderViewModel>();
+		services.AddTransient<DayReportPage>();
+		services.AddTransient<DayReportViewModel>();
 		services.AddTransient<SettingsPage>();
 		services.AddTransient<SettingsViewModel>();
 	}

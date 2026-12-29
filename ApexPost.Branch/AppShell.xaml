@@ -33,6 +33,7 @@
     <MenuItem x:DataType="vm:ShellViewModel" Text="Dispatch bag" Command="{Binding OpenCommand}" CommandParameter="dispatch-bag" />
     <MenuItem x:DataType="vm:ShellViewModel" Text="CSV import" Command="{Binding OpenCommand}" CommandParameter="csv-import" />
     <MenuItem x:DataType="vm:ShellViewModel" Text="Branch finder" Command="{Binding OpenCommand}" CommandParameter="branch-finder" />
+    <MenuItem x:DataType="vm:ShellViewModel" Text="Day report" Command="{Binding OpenCommand}" CommandParameter="day-report" />
     <FlyoutItem Title="Settings" Route="settings">
         <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" />
     </FlyoutItem>

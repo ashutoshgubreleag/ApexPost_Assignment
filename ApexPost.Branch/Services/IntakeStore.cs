@@ -31,6 +31,18 @@ public sealed class IntakeStore
         }
     }
 
+    /// <summary>The records received on one local day, earliest first. An unreadable file is left out.</summary>
+    public IReadOnlyList<IntakeRecord> LoadDay(DateTime day)
+    {
+        if (!Directory.Exists(RecordFolder)) return [];
+        return Directory.GetFiles(RecordFolder, "*.json")
+            .Select(path => Load(Path.GetFileNameWithoutExtension(path)))
+            .OfType<IntakeRecord>()
+            .Where(record => record.ReceivedLocal.Date == day.Date)
+            .OrderBy(record => record.ReceivedAt)
+            .ToList();
+    }
+
     public void Save(IntakeRecord record)
     {
         Directory.CreateDirectory(RecordFolder);

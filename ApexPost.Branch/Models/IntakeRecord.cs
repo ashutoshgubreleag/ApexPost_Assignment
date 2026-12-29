@@ -16,4 +16,7 @@ public sealed record IntakeRecord(
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public DateTime ReceivedLocal => ReceivedAt.LocalDateTime;
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string PhotoAnswer => PhotoFile is null ? "no" : "yes";
 }

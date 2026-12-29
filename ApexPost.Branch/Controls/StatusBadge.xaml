@@ -2,7 +2,9 @@
 <!-- Reusable control: a coloured pill for a shipment status. Bind its Status property. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="ApexPost.Branch.Controls.StatusBadge">
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Controls.StatusBadge"
+             x:DataType="controls:StatusBadge">
     <Border x:Name="Pill" StrokeThickness="0" Padding="10,3" HorizontalOptions="Start" VerticalOptions="Center">
         <Border.StrokeShape>
             <RoundRectangle CornerRadius="{StaticResource PillRadius}" />

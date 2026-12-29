@@ -150,6 +150,7 @@ public sealed partial class ShipmentEditViewModel : ViewModelBase, IQueryAttribu
     private async Task SaveShipmentAsync()
     {
         ClearFieldErrors();
+        var isNew = !IsEdit;
         var draft = new Shipment
         {
             TrackingNumber = TrackingNumber.Trim(),
@@ -184,7 +185,12 @@ public sealed partial class ShipmentEditViewModel : ViewModelBase, IQueryAttribu
 
         WeakReferenceMessenger.Default.Send(new ShipmentsChangedMessage());
         if (!IsEdit) Load(null);
-        await LeaveAsync();
+
+        // Opened from a scan that found nothing: the new shipment's details take this page's place.
+        if (_pushed && draft.TrackingNumber.Length > 0 && isNew)
+            await Nav.GoToAsync($"../{Routes.ShipmentDetails}", (Routes.TrackingNumber, draft.TrackingNumber));
+        else
+            await LeaveAsync();
     }
 
     private async Task DeleteShipmentAsync()

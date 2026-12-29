@@ -14,10 +14,16 @@ public sealed partial class BagSummaryViewModel : ViewModelBase, IQueryAttributa
     [NotifyPropertyChangedFor(nameof(Items))]
     [NotifyPropertyChangedFor(nameof(TotalsText))]
     [NotifyPropertyChangedFor(nameof(Cities))]
+    [NotifyPropertyChangedFor(nameof(TimesText))]
+    [NotifyPropertyChangedFor(nameof(DuplicatesText))]
     public partial DispatchBag? Bag { get; private set; }
 
     public IReadOnlyList<BagItem> Items => Bag?.Items.ToList() ?? [];
     public string TotalsText => Bag is null ? string.Empty : $"{Bag.Items.Count} parcels, {Bag.TotalWeightKg:0.00} kg";
+    public string TimesText => Bag is { StartedAt: { } start, EndedAt: { } end }
+        ? $"Started {start.LocalDateTime:dd MMM yyyy, HH:mm}, closed {end.LocalDateTime:HH:mm}"
+        : string.Empty;
+    public string DuplicatesText => $"Duplicates rejected: {Bag?.DuplicatesRejected ?? 0}";
     public IReadOnlyList<CityTotal> Cities =>
         Items.GroupBy(item => item.City).OrderBy(group => group.Key).Select(group => new CityTotal(group.Key, group.Count())).ToList();
 
@@ -30,7 +36,7 @@ public sealed partial class BagSummaryViewModel : ViewModelBase, IQueryAttributa
     private async Task NewBagAsync()
     {
         if (!await Nav.ConfirmAsync("Start a new bag", "This empties the current bag.", "Empty it", "Keep it")) return;
-        Bag?.Items.Clear();
+        Bag?.Clear();
         await Nav.GoToAsync("..");
     }
 }

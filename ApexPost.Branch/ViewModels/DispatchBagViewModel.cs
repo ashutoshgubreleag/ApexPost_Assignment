@@ -40,7 +40,7 @@ public sealed partial class DispatchBagViewModel : ViewModelBase
     /// <summary>The next person to sign in starts with an empty bag.</summary>
     public void Reset()
     {
-        Bag.Items.Clear();
+        Bag.Clear();
         Message = string.Empty;
         ManualText = TrackingNumbers.Prefix;
     }
@@ -50,6 +50,8 @@ public sealed partial class DispatchBagViewModel : ViewModelBase
     private void Appearing()
     {
         Bag.Limit = AppSettings.BagLimit;
+        // A new bag does not keep the last bag's message.
+        if (Bag.StartedAt is null) Message = string.Empty;
         Refresh();
     }
 
@@ -76,7 +78,11 @@ public sealed partial class DispatchBagViewModel : ViewModelBase
     }
 
     [RelayCommand(CanExecute = nameof(HasItems))]
-    private Task CloseBagAsync() => Nav.GoToAsync(Routes.BagSummary, (Routes.Bag, Bag));
+    private Task CloseBagAsync()
+    {
+        Bag.EndedAt = DateTimeOffset.Now;
+        return Nav.GoToAsync(Routes.BagSummary, (Routes.Bag, Bag));
+    }
 
     private void Refresh()
     {

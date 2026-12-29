@@ -12,6 +12,8 @@
     <ScrollView>
         <VerticalStackLayout Style="{StaticResource ContentColumn}" Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpaceMedium}">
             <Label Text="{Binding TotalsText}" Style="{StaticResource Heading}" />
+            <Label Text="{Binding TimesText}" Style="{StaticResource Subtle}" />
+            <Label Text="{Binding DuplicatesText}" Style="{StaticResource Subtle}" />
 
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Cities}" Spacing="{StaticResource SpaceSmall}">

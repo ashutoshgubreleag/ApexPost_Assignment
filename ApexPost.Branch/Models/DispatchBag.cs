@@ -17,6 +17,19 @@ public sealed class DispatchBag
     public ObservableCollection<BagItem> Items { get; } = [];
     public int Limit { get; set; }
 
+    /// <summary>When the first parcel went in, and when the bag was closed.</summary>
+    public DateTimeOffset? StartedAt { get; set; }
+    public DateTimeOffset? EndedAt { get; set; }
+    public int DuplicatesRejected { get; set; }
+
+    /// <summary>Empties the bag for the next dispatch.</summary>
+    public void Clear()
+    {
+        StartedAt = EndedAt = null;
+        DuplicatesRejected = 0;
+        Items.Clear();
+    }
+
     public bool IsFull => Items.Count >= Limit;
     public decimal TotalWeightKg => Items.Sum(item => item.WeightKg);
     public bool Contains(string trackingNumber) => Items.Any(item => item.TrackingNumber == trackingNumber);

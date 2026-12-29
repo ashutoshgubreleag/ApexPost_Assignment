@@ -23,7 +23,9 @@ The scanner returns its result with `..`, adding `scanned` (the tracking number)
 
 ## 2. Passing a complex object
 
-The dispatch bag is passed as an object in Shell's query dictionary: `DispatchBagViewModel` sends its `DispatchBag` to `scanner` and `bag-summary` under the key `bag`, and each receives it through `IQueryAttributable`. It is the same instance, so parcels added on the scanner page are already in the bag page's list.
+The dispatch bag is passed as an object in Shell's query dictionary: `DispatchBagViewModel` sends its `DispatchBag` to `scanner` and `bag-summary` under the key `bag`, and each receives it through `IQueryAttributable`. It is the same instance, so parcels added on the scanner page are already in the bag page's list. The bag also carries its start and end times and the number of duplicates rejected, which the summary shows.
+
+A relative `../` route replaces the current page: after a shipment is created from a scan that found nothing, `../shipment-details?trackingNumber=…` puts its details where the form was.
 
 Everywhere else only the tracking number is passed and the page reads the shipment from the API, so it never shows a stale copy.
 
